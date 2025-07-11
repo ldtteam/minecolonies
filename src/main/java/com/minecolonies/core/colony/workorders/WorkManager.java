@@ -320,7 +320,7 @@ public class WorkManager implements IWorkManager
                 if (building != null)
                 {
                     AdvancementUtils.TriggerAdvancementPlayersForColony(colony,
-                            player -> AdvancementTriggers.CREATE_BUILD_REQUEST.get().trigger(player, building.getSchematicName(), level));
+                            player -> AdvancementTriggers.CREATE_BUILD_REQUEST.get().trigger(player, building.getBuildingType().getRegistryName().getPath(), level));
                 }
             }
             else if (order instanceof WorkOrderDecoration)
