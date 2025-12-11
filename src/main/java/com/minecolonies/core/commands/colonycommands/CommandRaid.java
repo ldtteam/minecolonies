@@ -4,6 +4,7 @@ import com.minecolonies.api.IMinecoloniesAPI;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.colonyEvents.registry.ColonyEventTypeRegistryEntry;
 import com.minecolonies.api.colony.managers.interfaces.IRaiderManager;
+import com.minecolonies.api.util.constant.Constants;
 import com.minecolonies.api.util.constant.translation.CommandTranslationConstants;
 import com.minecolonies.apiimp.CommonMinecoloniesAPIImpl;
 import com.minecolonies.core.commands.arguments.MultiColonyIdArgument;
@@ -95,26 +96,26 @@ public class CommandRaid implements IMCOPCommand
      */
     private String getRaidType(final CommandContext<CommandSourceStack> context) throws CommandSyntaxException
     {
-        final ResourceLocation raidType =
-            ResourceKeyArgument.resolveKey(context, RAID_TYPE_ARG, CommonMinecoloniesAPIImpl.COLONY_EVENT_TYPES, ERROR_INVALID_COLONY_EVENT_TYPE).getKey().location();
+        final String raidTypeString = StringArgumentType.getString(context, RAID_TYPE_ARG);
+        final ResourceLocation raidType = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, raidTypeString);
         final ColonyEventTypeRegistryEntry colonyEventTypeRegistryEntry = IMinecoloniesAPI.getInstance().getColonyEventRegistry().get(raidType);
         if (colonyEventTypeRegistryEntry != null && colonyEventTypeRegistryEntry.isRaidEvent())
         {
-            return raidType.getPath();
+            return raidTypeString;
         }
-        throw ERROR_INVALID_COLONY_EVENT_TYPE.create(raidType);
+        throw ERROR_INVALID_COLONY_EVENT_TYPE.create(raidTypeString);
     }
 
     @Override
     public final LiteralArgumentBuilder<CommandSourceStack> build()
     {
         final List<String> raidTimes = List.of(RAID_NOW, RAID_TONIGHT);
-        final List<ResourceLocation> raidTypes = new ArrayList<>();
+        final List<String> raidTypes = new ArrayList<>();
         for (final ColonyEventTypeRegistryEntry colonyEventType : IMinecoloniesAPI.getInstance().getColonyEventRegistry())
         {
             if (colonyEventType.isRaidEvent())
             {
-                raidTypes.add(colonyEventType.getRegistryName());
+                raidTypes.add(colonyEventType.getRegistryName().getPath());
             }
         }
 
@@ -124,9 +125,9 @@ public class CommandRaid implements IMCOPCommand
             IMCCommand.newArgument(RAID_AMOUNT_ARG, IntegerArgumentType.integer(1)).executes(this::onExecuteWithAmount).then(raidLocationArg);
         final RequiredArgumentBuilder<CommandSourceStack, Boolean> raidShipArg =
             IMCCommand.newArgument(SHIP_ARG, BoolArgumentType.bool()).executes(this::onExecuteWithType).then(raidAmountArg);
-        final RequiredArgumentBuilder<CommandSourceStack, ResourceKey<ColonyEventTypeRegistryEntry>> raidTypeArg =
-            IMCCommand.newArgument(RAID_TYPE_ARG, ResourceKeyArgument.key(CommonMinecoloniesAPIImpl.COLONY_EVENT_TYPES))
-                .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(raidTypes, builder))
+        final RequiredArgumentBuilder<CommandSourceStack, String> raidTypeArg =
+            IMCCommand.newArgument(RAID_TYPE_ARG, StringArgumentType.string())
+                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(raidTypes, builder))
                 .then(raidShipArg);
         final RequiredArgumentBuilder<CommandSourceStack, String> raidTimeArg = IMCCommand.newArgument(RAID_TIME_ARG, StringArgumentType.string())
             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(raidTimes, builder))
