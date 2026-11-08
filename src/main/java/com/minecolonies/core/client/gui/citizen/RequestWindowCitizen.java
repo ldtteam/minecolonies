@@ -4,7 +4,6 @@ import com.minecolonies.api.colony.ICitizenDataView;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
 import com.minecolonies.api.colony.requestsystem.location.ILocation;
 import com.minecolonies.api.colony.requestsystem.request.IRequest;
-import com.minecolonies.api.colony.requestsystem.request.RequestState;
 import com.minecolonies.api.colony.requestsystem.requestable.IDeliverable;
 import com.minecolonies.api.colony.requestsystem.token.IToken;
 import com.minecolonies.api.util.InventoryUtils;
@@ -12,7 +11,6 @@ import com.minecolonies.api.util.MessageUtils;
 import com.minecolonies.api.util.constant.Constants;
 import com.minecolonies.core.client.gui.AbstractWindowSkeleton;
 import com.minecolonies.core.client.gui.modules.RequestTreeWindowModule;
-import com.minecolonies.core.network.messages.server.colony.UpdateRequestStateMessage;
 import com.minecolonies.core.network.messages.server.colony.citizen.TransferItemsToCitizenRequestMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -230,11 +228,9 @@ public class RequestWindowCitizen extends AbstractWindowCitizen
             {
                 colony.getClientBuildingManager().getBuilding(citizenDataView.getWorkBuilding()).onRequestedRequestComplete(colony.getRequestManager(), request);
             }
-            new TransferItemsToCitizenRequestMessage(colony, citizenDataView, itemStack, isCreative ? amount : Math.min(amount, count)).sendToServer();
 
-            final ItemStack copy = itemStack.copy();
-            copy.setCount(isCreative ? amount : Math.min(amount, count));
-            new UpdateRequestStateMessage(colony, request.getId(), RequestState.OVERRULED, copy).sendToServer();
+            final int quantity = isCreative ? amount : Math.min(amount, count);
+            new TransferItemsToCitizenRequestMessage(colony, citizenDataView, itemStack, quantity, request.getId()).sendToServer();
         }
     }
 }
