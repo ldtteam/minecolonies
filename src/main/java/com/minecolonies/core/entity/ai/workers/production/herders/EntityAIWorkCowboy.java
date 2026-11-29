@@ -76,11 +76,11 @@ public class EntityAIWorkCowboy extends AbstractEntityAIHerder<JobCowboy, Buildi
     protected void updateRenderMetaData()
     {
         String renderMeta = getState() == IDLE ? "" : RENDER_META_WORKING;
-        if (worker.getCitizenInventoryHandler().hasItemInInventory(Items.BUCKET) || worker.getCitizenInventoryHandler().hasItemInInventory(ModItems.large_empty_bottle))
+        if (InventoryUtils.hasItem(worker.getInventoryCitizen(), Items.BUCKET) || InventoryUtils.hasItem(worker.getInventoryCitizen(), ModItems.large_empty_bottle))
         {
             renderMeta += RENDER_META_BUCKET;
         }
-        if (worker.getCitizenInventoryHandler().hasItemInInventory(Items.BOWL))
+        if (InventoryUtils.hasItem(worker.getInventoryCitizen(), Items.BOWL))
         {
             renderMeta += RENDER_META_BOWL;
         }
@@ -145,7 +145,7 @@ public class EntityAIWorkCowboy extends AbstractEntityAIHerder<JobCowboy, Buildi
     {
         worker.getCitizenData().setVisibleStatus(HERD_COW);
 
-        if (!worker.getCitizenInventoryHandler().hasItemInInventory(building.getMilkInputItem().getItem()))
+        if (!InventoryUtils.hasItem(worker.getInventoryCitizen(), building.getMilkInputItem().getItem()))
         {
             if (building.hasEnoughElseCount( new ItemStorage(building.getMilkInputItem()), 1) > 0
                 && walkToBuilding())
@@ -199,7 +199,7 @@ public class EntityAIWorkCowboy extends AbstractEntityAIHerder<JobCowboy, Buildi
     {
         worker.getCitizenData().setVisibleStatus(HERD_COW);
 
-        if (!worker.getCitizenInventoryHandler().hasItemInInventory(Items.BOWL))
+        if (!InventoryUtils.hasItem(worker.getInventoryCitizen(), Items.BOWL))
         {
             if (building.hasEnoughElseCount( new ItemStorage(new ItemStack(Items.BOWL, 1)), 1) > 0
                 && walkToBuilding())

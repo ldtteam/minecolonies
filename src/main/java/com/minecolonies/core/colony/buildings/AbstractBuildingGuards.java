@@ -12,10 +12,7 @@ import com.minecolonies.api.entity.ai.statemachine.AIOneTimeEventTarget;
 import com.minecolonies.api.entity.ai.statemachine.states.AIWorkerState;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import com.minecolonies.api.equipment.ModEquipmentTypes;
-import com.minecolonies.api.util.BlockPosUtil;
-import com.minecolonies.api.util.ItemStackUtils;
-import com.minecolonies.api.util.MessageUtils;
-import com.minecolonies.api.util.StatsUtil;
+import com.minecolonies.api.util.*;
 import com.minecolonies.api.util.constant.StatisticsConstants;
 import com.minecolonies.core.colony.buildings.modules.BuildingModules;
 import com.minecolonies.core.colony.buildings.modules.settings.*;
@@ -43,6 +40,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -597,18 +595,11 @@ public abstract class AbstractBuildingGuards extends AbstractBuilding implements
                 return null;
             }
 
-            final int size = player.getInventory().getContainerSize();
-            for (int i = 0; i < size; i++)
+            if (InventoryUtils.hasItem(new InvWrapper(player.getInventory()), stack -> stack.getItem() instanceof ItemBannerRallyGuards rallyGuards && rallyGuards.isActiveForGuardTower(stack, this)))
             {
-                final ItemStack stack = player.getInventory().getItem(i);
-                if (stack.getItem() instanceof ItemBannerRallyGuards)
-                {
-                    if (((ItemBannerRallyGuards) (stack.getItem())).isActiveForGuardTower(stack, this))
-                    {
-                        return rallyLocation;
-                    }
-                }
+                return rallyLocation;
             }
+
             // Note: We do not reset the rallyLocation here.
             // So, if the player doesn't properly deactivate the banner, this will cause relatively minor lag.
             // But, in exchange, the player does not have to reactivate the banner so often, and it also works

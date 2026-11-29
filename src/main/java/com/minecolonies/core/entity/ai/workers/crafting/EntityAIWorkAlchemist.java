@@ -194,8 +194,7 @@ public class EntityAIWorkAlchemist extends AbstractEntityAICrafting<JobAlchemist
                     return IDLE;
                 }
 
-                final int slot = worker.getCitizenInventoryHandler().findFirstSlotInInventoryWith(Items.NETHER_WART);
-                if (slot == -1)
+                if (InventoryUtils.extract(worker.getInventoryCitizen(), stack -> stack.getItem() == Items.NETHER_WART, 1).getB() <= 0)
                 {
                     walkTo = null;
                     return IDLE;
@@ -203,7 +202,6 @@ public class EntityAIWorkAlchemist extends AbstractEntityAICrafting<JobAlchemist
 
                 world.setBlockAndUpdate(walkTo.above(), Blocks.NETHER_WART.defaultBlockState());
                 worker.decreaseSaturationForContinuousAction();
-                getInventory().extractItem(slot, 1, false);
                 walkTo = null;
                 return IDLE;
             }

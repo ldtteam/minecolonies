@@ -23,7 +23,6 @@ import com.minecolonies.core.entity.ai.minimal.LookAtEntityInteractGoal;
 import com.minecolonies.core.entity.ai.visitor.EntityAIVisitor;
 import com.minecolonies.core.entity.citizen.EntityCitizen;
 import com.minecolonies.core.entity.citizen.citizenhandlers.CitizenExperienceHandler;
-import com.minecolonies.core.entity.citizen.citizenhandlers.CitizenInventoryHandler;
 import com.minecolonies.core.entity.citizen.citizenhandlers.CitizenJobHandler;
 import com.minecolonies.core.entity.citizen.citizenhandlers.CitizenSleepHandler;
 import com.minecolonies.core.entity.pathfinding.navigation.MovementHandler;
@@ -86,11 +85,6 @@ public class VisitorCitizen extends AbstractEntityCitizen
     private ICitizenData citizenData;
 
     /**
-     * The citizen inv handler.
-     */
-    private ICitizenInventoryHandler citizenInventoryHandler;
-
-    /**
      * The citizen colony handler.
      */
     private ICitizenColonyHandler citizenColonyHandler;
@@ -123,7 +117,6 @@ public class VisitorCitizen extends AbstractEntityCitizen
     public VisitorCitizen(final EntityType<? extends PathfinderMob> type, final Level world)
     {
         super(type, world);
-        this.citizenInventoryHandler = new CitizenInventoryHandler(this);
         this.citizenColonyHandler = new VisitorColonyHandler(this);
         this.citizenJobHandler = new CitizenJobHandler(this);
         this.citizenSleepHandler = new CitizenSleepHandler(this);
@@ -312,18 +305,6 @@ public class VisitorCitizen extends AbstractEntityCitizen
     public ICitizenExperienceHandler getCitizenExperienceHandler()
     {
         return citizenExperienceHandler;
-    }
-
-    @Override
-    public ICitizenInventoryHandler getCitizenInventoryHandler()
-    {
-        return citizenInventoryHandler;
-    }
-
-    @Override
-    public void setCitizenInventoryHandler(final ICitizenInventoryHandler citizenInventoryHandler)
-    {
-        this.citizenInventoryHandler = citizenInventoryHandler;
     }
 
     @Override
