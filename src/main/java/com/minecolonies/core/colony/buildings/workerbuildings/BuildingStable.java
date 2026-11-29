@@ -23,6 +23,7 @@ import com.minecolonies.core.colony.buildings.modules.StablePatrolTargetsModule;
 import com.minecolonies.core.colony.buildings.modules.settings.IntSetting;
 import com.minecolonies.core.colony.buildings.modules.settings.SettingKey;
 import com.minecolonies.core.colony.jobs.JobStablemaster;
+import com.minecolonies.core.entity.other.cavalry.CavalryHorseEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -99,9 +100,12 @@ public class BuildingStable extends AbstractBuildingGuards
     public static class HerdingModule extends AnimalHerdingModule
     {
 
+        /**
+         * Creates the stable herding module for ordinary horses.
+         */
         public HerdingModule()
         {
-            super(ModJobs.stablemaster.get(), a -> a instanceof Horse, new ItemStorage(Items.GOLDEN_APPLE, 2));
+            super(ModJobs.stablemaster.get(), animal -> animal instanceof Horse && !(animal instanceof CavalryHorseEntity), new ItemStorage(Items.GOLDEN_APPLE, 2));
         }
     }
 
