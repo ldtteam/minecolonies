@@ -1402,6 +1402,6 @@ public class MinecoloniesAdvancedPathNavigate extends AbstractAdvancedPathNaviga
             return 0;
         }
 
-        return mob.level().getDayTime() - startTime;
+        return mob.level().getGameTime() - startTime;
     }
 }
