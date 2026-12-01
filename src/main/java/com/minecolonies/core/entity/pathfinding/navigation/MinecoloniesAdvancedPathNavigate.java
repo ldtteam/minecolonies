@@ -121,6 +121,11 @@ public class MinecoloniesAdvancedPathNavigate extends AbstractAdvancedPathNaviga
     private long finishTime = Long.MAX_VALUE;
 
     /**
+     * The time at which the path follow started
+     */
+    private long startTime = 0;
+
+    /**
      * The last path index used for wanted position calculations
      */
     private int lastWantedPathIndex = -1;
@@ -731,6 +736,7 @@ public class MinecoloniesAdvancedPathNavigate extends AbstractAdvancedPathNaviga
         moveTo(pathResult.getPath(), getSpeedFactor());
         if (path != null)
         {
+            startTime = mob.level().getGameTime();
             isTracking = PathfindingUtils.trackingMap.containsValue(ourEntity.getUUID());
             updateNodeReferences();
         }
@@ -1383,5 +1389,19 @@ public class MinecoloniesAdvancedPathNavigate extends AbstractAdvancedPathNaviga
     private PathPointExtended nextNode()
     {
         return next;
+    }
+
+    /**
+     * Returns the time delta in ticks since path follow start.
+     * @return
+     */
+    public long getTicksSinceStartPathFollow()
+    {
+        if (startTime == 0 || path == null || isDone())
+        {
+            return 0;
+        }
+
+        return mob.level().getDayTime() - startTime;
     }
 }
