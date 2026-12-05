@@ -786,7 +786,7 @@ public class RecipeStorage implements IRecipeStorage
                 ItemStack insertStack = outputStack.copy();
                 for (final IItemHandler handler : handlers)
                 {
-                    insertStack = InventoryUtils.insert(handler, insertStack.copy());
+                    insertStack = InventoryUtils.insert(handler, insertStack);
                     if (insertStack.isEmpty())
                     {
                         break;
@@ -814,7 +814,7 @@ public class RecipeStorage implements IRecipeStorage
                 ItemStack insertStack = stack.copy();
                 for (final IItemHandler handler : handlers)
                 {
-                    insertStack = InventoryUtils.insert(handler, insertStack.copy());
+                    insertStack = InventoryUtils.insert(handler, insertStack);
                     if (insertStack.isEmpty())
                     {
                         break;
