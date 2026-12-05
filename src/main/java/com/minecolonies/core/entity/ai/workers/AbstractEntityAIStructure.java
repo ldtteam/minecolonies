@@ -645,6 +645,7 @@ public abstract class AbstractEntityAIStructure<J extends AbstractJobStructure<?
         return state.getBlock() instanceof IBuilderUndestroyable
                  || state.getBlock() == Blocks.BEDROCK
                  || state.isAir()
+                 || (state.getBlock() == Blocks.SNOW && state.canBeReplaced())
                  || !state.getFluidState().isEmpty();
     }
 
