@@ -146,24 +146,7 @@ public class CitizenArmorLayer<T extends AbstractEntityCitizen, M extends Humano
         {
             try
             {
-                if (displayArmor.isEmpty())
-                {
-                    super.renderArmorPiece(poseStack, bufferSource, citizen, equipmentSlot, light, armor);
-                }
-                else
-                {
-                    final int index = equipmentSlot.getIndex();
-                    final ItemStack equipped = citizen.armorItems.get(index);
-                    citizen.armorItems.set(index, displayArmor);
-                    try
-                    {
-                        super.renderArmorPiece(poseStack, bufferSource, citizen, equipmentSlot, light, armor);
-                    }
-                    finally
-                    {
-                        citizen.armorItems.set(index, equipped);
-                    }
-                }
+                super.renderArmorPiece(poseStack, bufferSource, citizen, equipmentSlot, light, armor);
             }
             catch (Exception e)
             {
