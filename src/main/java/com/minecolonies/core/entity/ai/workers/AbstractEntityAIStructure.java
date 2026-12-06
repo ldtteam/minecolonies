@@ -38,16 +38,20 @@ import com.minecolonies.core.entity.ai.workers.util.BuildingProgressStage;
 import com.minecolonies.core.entity.ai.workers.util.BuildingStructureHandler;
 import com.minecolonies.core.tileentities.TileEntityDecorationController;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.AirBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.TriPredicate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -154,6 +158,10 @@ public abstract class AbstractEntityAIStructure<J extends AbstractJobStructure<?
      */
     private int pickUpCount = 0;
 
+    /**
+     * Basic context.
+     */
+    private static BlockPlaceContext BASIC_PLACE_CONTEXT;
     /**
      * Creates this ai base class and set's up important things.
      * <p>
@@ -649,6 +657,7 @@ public abstract class AbstractEntityAIStructure<J extends AbstractJobStructure<?
         return state.getBlock() instanceof IBuilderUndestroyable
                  || state.getBlock() == Blocks.BEDROCK
                  || state.isAir()
+                 || (state.is(ModTags.builderCanReplace) && state.canBeReplaced(getOrSetBlockPlaceContext()))
                  || !state.getFluidState().isEmpty();
     }
 
@@ -1171,4 +1180,13 @@ public abstract class AbstractEntityAIStructure<J extends AbstractJobStructure<?
      * @return true if reset to idle.
      */
     protected abstract boolean checkIfCanceled();
+
+    private BlockPlaceContext getOrSetBlockPlaceContext()
+    {
+        if (BASIC_PLACE_CONTEXT == null)
+        {
+            BASIC_PLACE_CONTEXT =  new BlockPlaceContext(world, null, InteractionHand.MAIN_HAND, ItemStack.EMPTY, new BlockHitResult(new Vec3(0, 0, 0), Direction.DOWN, BlockPos.ZERO, true));
+        }
+        return BASIC_PLACE_CONTEXT;
+    }
 }
