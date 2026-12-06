@@ -1681,22 +1681,30 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
 
     @NotNull
     @Override
-    public ItemStack getItemBySlot(EquipmentSlot slotType)
+    public ItemStack getItemBySlot(EquipmentSlot equipmentSlot)
     {
-        switch (slotType.getType())
+        if (level().isClientSide() && citizenDataView != null)
+        {
+            final ItemStack displayArmor = citizenDataView.getDisplayArmor(equipmentSlot);
+            if (!displayArmor.isEmpty())
+            {
+                return displayArmor;
+            }
+        }
+        switch (equipmentSlot.getType())
         {
             case HAND:
-                return super.getItemBySlot(slotType);
+                return super.getItemBySlot(equipmentSlot);
             case ARMOR:
                 if (citizenData != null)
                 {
-                    return citizenData.getInventory().getArmorInSlot(slotType);
+                    return citizenData.getInventory().getArmorInSlot(equipmentSlot);
                 }
                 else if (citizenDataView != null)
                 {
-                    return citizenDataView.getInventory().getArmorInSlot(slotType);
+                    return citizenDataView.getInventory().getArmorInSlot(equipmentSlot);
                 }
-                return super.getItemBySlot(slotType);
+                return super.getItemBySlot(equipmentSlot);
             default:
                 return ItemStack.EMPTY;
         }

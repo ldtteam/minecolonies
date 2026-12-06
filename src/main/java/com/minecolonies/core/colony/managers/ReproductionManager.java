@@ -214,7 +214,9 @@ public class ReproductionManager implements IReproductionManager
                 MessageUtils.format(MESSAGE_NEW_CHILD_BORN, newCitizen.getName(), colony.getName()).sendTo(colony).forManagers();
             }
 
-            double parentsAvg = (firstParent.getHeightModifier() + secondParent.getHeightModifier()) / 2.0;
+            final double firstParentHeight = firstParent == null ? 1.0 : firstParent.getHeightModifier();
+            final double secondParentHeight = secondParent == null ? 1.0 : secondParent.getHeightModifier();
+            double parentsAvg = (firstParentHeight + secondParentHeight) / 2.0;
             double mean = (parentsAvg + 1.0) / 2.0;
             newCitizen.setHeightModifier(mean + 0.047 * MathUtils.RANDOM.nextGaussian());
 
