@@ -7,7 +7,7 @@
 		"0": "block/stripped_birch_log",
 		"1": "minecolonies:block/blockalchemist",
 		"2": "block/podzol_top",
-		"5": "minecraft:entity/horse/horse_gray",
+		"5": "entity/horse/horse_gray",
 		"6": "minecolonies:block/tables_herders",
 		"particle": "block/oak_log"
 	},
@@ -204,6 +204,23 @@
 			}
 		}
 	],
+	"display": {
+		"thirdperson_righthand": {
+			"translation": [0, 3, 1],
+			"scale": [0.55, 0.55, 0.55]
+		},
+		"ground": {
+			"translation": [0, 2, 0],
+			"scale": [0.5, 0.5, 0.5]
+		},
+		"gui": {
+			"rotation": [30, -135, 0],
+			"scale": [0.625, 0.625, 0.625]
+		},
+		"fixed": {
+			"translation": [0, 0, -2.5]
+		}
+	},
 	"groups": [
 		0,
 		1,
@@ -211,12 +228,14 @@
 		{
 			"name": "group",
 			"origin": [7.5, 6.25, 7.75],
+			"scope": 0,
 			"color": 0,
 			"children": [3, 4]
 		},
 		{
 			"name": "Sileage",
 			"origin": [8, 8, 8],
+			"scope": 0,
 			"color": 0,
 			"children": [5, 6, 7]
 		},
