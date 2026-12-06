@@ -39,10 +39,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.player.Inventory;
@@ -249,6 +246,21 @@ public class VisitorCitizen extends AbstractEntityCitizen
         {
             citizenData.markDirty(time);
         }
+    }
+
+        @NotNull
+    @Override
+    public ItemStack getItemBySlot(@NotNull EquipmentSlot equipmentSlot)
+    {
+        if (level().isClientSide() && citizenDataView != null)
+        {
+            final ItemStack displayArmor = citizenDataView.getDisplayArmor(equipmentSlot);
+            if (!displayArmor.isEmpty())
+            {
+                return displayArmor;
+            }
+        }
+        return super.getItemBySlot(equipmentSlot);
     }
 
     @Override
