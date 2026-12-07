@@ -40,7 +40,7 @@ public class ItemColonyFlagBanner extends BannerItem
     {
         // Duplicate the patterns of the banner that was clicked on
         BlockEntity te = context.getLevel().getBlockEntity(context.getClickedPos());
-        ItemStack stack = context.getPlayer().getMainHandItem();
+        ItemStack stack = context.getItemInHand();
 
         if (te instanceof BannerBlockEntity || te instanceof TileEntityColonyFlag)
         {
@@ -67,5 +67,10 @@ public class ItemColonyFlagBanner extends BannerItem
 
         // Remove the base, as they have no translations (Mojang were lazy. Or maybe saving space?)
         if (tooltip.size() > 1) tooltip.remove(1);
+
+        if (stack.has(DataComponents.BANNER_PATTERNS) && stack.get(DataComponents.BANNER_PATTERNS).layers().isEmpty())
+        {
+            tooltip.add(Component.translatable("com.minecolonies.coremod.item.colony_banner.tooltipempty"));
+        }
     }
 }
