@@ -32,9 +32,10 @@ public class TileEntityColonyFlag extends BlockEntity
         if (level != null && level.getGameTime() % 20 == 0)
         {
             final IColonyView view = IColonyManager.getInstance().getColonyView(colonyId, level.dimension());
-            if (view != null)
+            if (view != null && this.patterns != view.getColonyFlag())
             {
                 this.patterns = view.getColonyFlag();
+                setChanged();
             }
         }
 
