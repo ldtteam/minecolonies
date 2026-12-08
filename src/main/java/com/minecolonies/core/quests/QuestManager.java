@@ -310,6 +310,7 @@ public class QuestManager implements IQuestManager
         {
             buf.writeNbt(serializeNBT(buf.registryAccess()));
         }
+        isDirty = false;
     }
 
     @Override
