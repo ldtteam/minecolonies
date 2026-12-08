@@ -251,7 +251,7 @@ public class WorkOrderBuilding extends AbstractWorkOrder
             if (building != null)
             {
                 AdvancementUtils.TriggerAdvancementPlayersForColony(colony,
-                        player -> AdvancementTriggers.COMPLETE_BUILD_REQUEST.get().trigger(player, building.getSchematicName(), this.getTargetLevel()));
+                        player -> AdvancementTriggers.COMPLETE_BUILD_REQUEST.get().trigger(player, building.getBuildingType().getRegistryName().getPath(), this.getTargetLevel()));
             }
         }
     }
