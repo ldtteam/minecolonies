@@ -286,7 +286,7 @@ public class WorkManager implements IWorkManager
     public void addWorkOrder(@NotNull final IServerWorkOrder order, final boolean readingFromNbt)
     {
         dirty = true;
-
+        order.setColony(colony);
         if (!(order instanceof WorkOrderMiner))
         {
             for (final IServerWorkOrder or : workOrders.values())
