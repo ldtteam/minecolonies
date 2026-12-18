@@ -141,47 +141,7 @@ public class CitizenArmorLayer<T extends AbstractEntityCitizen, M extends Humano
         {
             try
             {
-                if (citizenDataView.getDisplayArmor(equipmentSlot).isEmpty())
-                {
-                    super.renderArmorPiece(poseStack, bufferSource, citizen, equipmentSlot, light, armor);
-                }
-                else if (armoritem.getEquipmentSlot() == equipmentSlot)
-                {
-                    this.getParentModel().copyPropertiesTo(armor);
-                    this.setPartVisibility(armor, equipmentSlot);
-                    net.minecraft.client.model.Model model = getArmorModelHook(citizen, itemstack, equipmentSlot, armor);
-                    boolean flag = this.usesInnerModel(equipmentSlot);
-                    if (armoritem instanceof net.minecraft.world.item.DyeableLeatherItem)
-                    {
-                        int i = ((net.minecraft.world.item.DyeableLeatherItem) armoritem).getColor(itemstack);
-                        float f = (float) (i >> 16 & 255) / 255.0F;
-                        float f1 = (float) (i >> 8 & 255) / 255.0F;
-                        float f2 = (float) (i & 255) / 255.0F;
-                        this.renderModel(poseStack, bufferSource, light, armoritem, model, flag, f, f1, f2, this.getArmorResource(citizen, itemstack, equipmentSlot, null));
-                        this.renderModel(poseStack,
-                            bufferSource,
-                            light,
-                            armoritem,
-                            model,
-                            flag,
-                            1.0F,
-                            1.0F,
-                            1.0F,
-                            this.getArmorResource(citizen, itemstack, equipmentSlot, "overlay"));
-                    }
-                    else
-                    {
-                        this.renderModel(poseStack, bufferSource, light, armoritem, model, flag, 1.0F, 1.0F, 1.0F, this.getArmorResource(citizen, itemstack, equipmentSlot, null));
-                    }
-
-                    ArmorTrim.getTrim(citizen.level().registryAccess(), itemstack).ifPresent((p_289638_) -> {
-                        this.renderTrim(armoritem.getMaterial(), poseStack, bufferSource, light, p_289638_, model, flag);
-                    });
-                    if (itemstack.hasFoil())
-                    {
-                        this.renderGlint(poseStack, bufferSource, light, model);
-                    }
-                }
+                super.renderArmorPiece(poseStack, bufferSource, citizen, equipmentSlot, light, armor);
             }
             catch (Exception e)
             {

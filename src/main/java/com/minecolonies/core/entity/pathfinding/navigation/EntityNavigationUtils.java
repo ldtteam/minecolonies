@@ -1,9 +1,9 @@
 package com.minecolonies.core.entity.pathfinding.navigation;
 
 import com.minecolonies.api.colony.buildings.IBuilding;
-import com.minecolonies.api.entity.ai.combat.threat.IThreatTableEntity;
 import com.minecolonies.api.entity.other.AbstractFastMinecoloniesEntity;
 import com.minecolonies.api.util.BlockPosUtil;
+import com.minecolonies.api.util.constant.Constants;
 import com.minecolonies.core.entity.pathfinding.pathjobs.PathJobMoveAwayFromLocation;
 import com.minecolonies.core.entity.pathfinding.pathjobs.PathJobMoveCloseToXNearY;
 import com.minecolonies.core.entity.pathfinding.pathjobs.PathJobMoveToLocation;
@@ -64,7 +64,8 @@ public class EntityNavigationUtils
         // 3. Navigation did not try once
         boolean isOnRightTask = nav.getPathResult() != null && PathJobMoveCloseToXNearY.isJobFor(nav.getPathResult().getJob(), desiredPosition, nearbyPosition, 1);
 
-        if (nav.isDone() || !isOnRightTask)
+        // After 30 seconds check distance and re-issue new path task
+        if ((nav.isDone() || nav.getPathResult() != null && nav.getTicksSinceStartPathFollow() > Constants.TICKS_SECOND * 30) || !isOnRightTask)
         {
             if (isOnRightTask)
             {
@@ -160,7 +161,7 @@ public class EntityNavigationUtils
         boolean isOnRightTask = (nav.getPathResult() != null
             && PathJobMoveToLocation.isJobFor(nav.getPathResult().getJob(), desiredPosition));
 
-        if (nav.isDone() || !isOnRightTask)
+        if ((nav.isDone() || nav.getPathResult() != null && nav.getTicksSinceStartPathFollow() > Constants.TICKS_SECOND * 30) || !isOnRightTask)
         {
             if (isOnRightTask)
             {
@@ -193,7 +194,7 @@ public class EntityNavigationUtils
         final MinecoloniesAdvancedPathNavigate nav = ((MinecoloniesAdvancedPathNavigate) entity.getNavigation());
         boolean isOnRightTask = (nav.getPathResult() != null && PathJobMoveAwayFromLocation.isJobFor(nav.getPathResult().getJob(), distance, avoid));
 
-        if (nav.isDone() || !isOnRightTask)
+        if ((nav.isDone() || nav.getPathResult() != null && nav.getTicksSinceStartPathFollow() > Constants.TICKS_SECOND * 30) || !isOnRightTask)
         {
             if (isOnRightTask)
             {
@@ -221,7 +222,7 @@ public class EntityNavigationUtils
         final MinecoloniesAdvancedPathNavigate nav = ((MinecoloniesAdvancedPathNavigate) entity.getNavigation());
         boolean isOnRightTask = (nav.getPathResult() != null && nav.getPathResult().getJob() instanceof PathJobRandomPos);
 
-        if (nav.isDone() || !isOnRightTask)
+        if ((nav.isDone() || nav.getPathResult() != null && nav.getTicksSinceStartPathFollow() > Constants.TICKS_SECOND * 30) || !isOnRightTask)
         {
             if (isOnRightTask)
             {
@@ -305,7 +306,7 @@ public class EntityNavigationUtils
     {
         boolean isOnRightTask = (nav.getPathResult() != null && PathJobRandomPos.isJobFor(nav.getPathResult().getJob(), center, range));
 
-        if (nav.isDone() || !isOnRightTask)
+        if ((nav.isDone() || nav.getPathResult() != null && nav.getTicksSinceStartPathFollow() > Constants.TICKS_SECOND * 30) || !isOnRightTask)
         {
             if (isOnRightTask)
             {
