@@ -10,7 +10,7 @@
 		"6": "minecolonies:block/liquid/potionwater_still",
 		"7": "block/oak_planks",
 		"8": "block/magma",
-		"9": "block/tuff_bricks",
+		"9": "block/bricks",
 		"particle": "block/tuff_bricks",
 		"base": "block/brewing_stand_base",
 		"stand": "block/brewing_stand"
