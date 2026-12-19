@@ -1,5 +1,6 @@
 {
   "parent": "minecolonies:block/digsite",
+	"render_type": "minecraft:cutout",
   "textures": {
     "pick": "item/netherite_pickaxe",
     "1": "block/diamond_ore",
