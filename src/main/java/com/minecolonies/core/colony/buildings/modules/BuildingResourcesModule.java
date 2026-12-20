@@ -135,22 +135,16 @@ public class BuildingResourcesModule extends AbstractBuildingModule implements I
 
                 if (structureBuilderInventory != null)
                 {
-                    resource.addAvailable(InventoryUtils.getItemCount(structureBuilderInventory,
-                      stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, resource.getItemStack(), true, true)));
+                    resource.addAvailable(InventoryUtils.getItemCount(structureBuilderInventory, stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, resource.getItemStack(), true, true)));
                 }
 
-                if (building.getTileEntity() != null)
-                {
-                    resource.addAvailable(InventoryUtils.getItemCount(building.getCapability(ForgeCapabilities.ITEM_HANDLER, null).orElseGet(null),
-                      stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, resource.getItemStack(), true, true)));
-                }
+                resource.addAvailable(building.getItemCount(stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, resource.getItemStack(), true, true)));
 
                 if (data.getJob() instanceof final IJobWithExternalWorkStations jobExternalStations)
                 {
                     for (final IBuilding station : jobExternalStations.getWorkStations())
                     {
-                        resource.addAvailable(InventoryUtils.getItemCount(station.getCapability(ForgeCapabilities.ITEM_HANDLER, null).orElseGet(null),
-                          stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, resource.getItemStack(), true, true)));
+                        resource.addAvailable(station.getItemCount(stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, resource.getItemStack(), true, true)));
                     }
                 }
             }
