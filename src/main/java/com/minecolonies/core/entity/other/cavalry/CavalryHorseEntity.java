@@ -949,16 +949,19 @@ public class CavalryHorseEntity extends Horse implements IManagedAnimal<CavalryH
     }
 
     /**
-     * Prepares the horse for combat by reducing its combat cooldown by the specified amount of combat readiness. 
-     * This amount is subtracted from the horse's current combat cooldown.
-     * 
-     * @param combatReadiness the amount of combat readiness to subtract from the horse's combat cooldown.
+     * Reduces combat cooldown and marks the animal data for synchronization if available.
+     *
+     * @param combatReadiness the amount to subtract from the cooldown, taken as an absolute value.
      */
     public void prepareForCombat(float combatReadiness)
     {
-        if (animalData == null) return;
+        if (animalData == null)
+        {
+            return;
+        }
 
         animalData.setCombatCooldown(animalData.getCombatCooldown() - Math.abs(combatReadiness));
+        animalData.markDirty();
     }
 
     /**

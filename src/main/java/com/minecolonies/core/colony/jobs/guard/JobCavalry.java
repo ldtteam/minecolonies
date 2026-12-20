@@ -195,7 +195,7 @@ public class JobCavalry extends AbstractJobGuard<JobCavalry> implements IJobWith
         if (this.getCitizen().getEntity().isPresent())
         {
             final AbstractEntityCitizen worker = this.getCitizen().getEntity().get();
-            int shieldSlot = InventoryUtils.findFirstSlotInItemHandlerWith(this.getCitizen().getInventory(), Items.SHIELD);
+            int shieldSlot = InventoryUtils.getMatchingSlot(this.getCitizen().getInventory(), Items.SHIELD);
 
             if (shieldSlot < 0) return;
 

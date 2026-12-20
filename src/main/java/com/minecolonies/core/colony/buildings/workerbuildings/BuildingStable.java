@@ -2,6 +2,7 @@ package com.minecolonies.core.colony.buildings.workerbuildings;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -15,6 +16,7 @@ import com.minecolonies.api.colony.buildings.ModBuildings;
 import com.minecolonies.api.colony.buildings.modules.settings.ISettingKey;
 import com.minecolonies.api.colony.jobs.ModJobs;
 import com.minecolonies.api.crafting.ItemStorage;
+import com.minecolonies.api.items.ModTags;
 import com.minecolonies.api.util.Log;
 import com.minecolonies.core.colony.buildings.AbstractBuildingGuards;
 import com.minecolonies.core.colony.buildings.modules.AnimalHerdingModule;
@@ -31,6 +33,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import static com.minecolonies.api.util.constant.Constants.TICKS_SECOND;
@@ -99,6 +102,7 @@ public class BuildingStable extends AbstractBuildingGuards
      */
     public static class HerdingModule extends AnimalHerdingModule
     {
+        public static final int MAINTENANCE_BATCH_SIZE = 8;
 
         /**
          * Creates the stable herding module for ordinary horses.
@@ -106,6 +110,21 @@ public class BuildingStable extends AbstractBuildingGuards
         public HerdingModule()
         {
             super(ModJobs.stablemaster.get(), animal -> animal instanceof Horse && !(animal instanceof CavalryHorseEntity), new ItemStorage(Items.GOLDEN_APPLE, 2));
+        }
+
+        /**
+         * Keeps maintenance supplies in the Stablemaster's inventory between visits to mounts.
+         *
+         * @return the inherited herding requirements plus feed and repair supplies.
+         */
+        @Override
+        public Map<Predicate<ItemStack>, Tuple<Integer, Boolean>> getRequiredItemsAndAmount()
+        {
+            final Map<Predicate<ItemStack>, Tuple<Integer, Boolean>> required = super.getRequiredItemsAndAmount();
+            required.put(stack -> stack.is(ModTags.feed), new Tuple<>(MAINTENANCE_BATCH_SIZE, true));
+            required.put(stack -> stack.is(ModTags.leather) && stack.isStackable(), new Tuple<>(MAINTENANCE_BATCH_SIZE, true));
+            required.put(stack -> stack.is(ModTags.leather) && !stack.isStackable(), new Tuple<>(1, true));
+            return required;
         }
     }
 
