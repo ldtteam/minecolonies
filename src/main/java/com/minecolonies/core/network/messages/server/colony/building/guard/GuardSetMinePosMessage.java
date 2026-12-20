@@ -64,6 +64,12 @@ public class GuardSetMinePosMessage extends AbstractBuildingServerMessage<Abstra
     }
 
     @Override
+    public boolean isInRange(final BlockPos from, final BlockPos to)
+    {
+        return super.isInRange(from, to) || minePos == null || super.isInRange(from, minePos);
+    }
+
+    @Override
     protected void onExecute(final IPayloadContext ctxIn, final ServerPlayer player, final IColony colony, final AbstractBuildingGuards building)
     {
         final IBuilding miner = building.getColony().getServerBuildingManager().getBuilding(minePos == null ? building.getMinePos() : minePos);
