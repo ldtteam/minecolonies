@@ -266,16 +266,6 @@ public class PathingOptions
     }
 
     /**
-     * Given a block state, can the pathfinding pass through this state-specific danger?
-     * @param block block state to test
-     * @return true if passable
-     */
-    public boolean canPassDanger(final BlockState block)
-    {
-        return !isDangerousToPath(block);
-    }
-
-    /**
      * Is the block in question dangerous given these path options?
      * @param block 
      * @return
@@ -284,7 +274,7 @@ public class PathingOptions
     {
         if (dangerMode == DangerMode.NONE) return false;
 
-        if (dangerMode == DangerMode.LAVA_ONLY) return PathfindingUtils.isLavaState(block);
+        if (dangerMode == DangerMode.LAVA_ONLY) return PathfindingUtils.isLava(block);
 
         if (dangerMode == DangerMode.DEFAULT) return PathfindingUtils.isDangerous(block);
 

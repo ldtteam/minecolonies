@@ -1392,7 +1392,7 @@ public abstract class AbstractPathJob implements Callable<Path>, IPathJob
             if (maxShapeY < 0.5)
             {
                 final BlockState below = cachedBlockLookup.getBlockState(x, y - 1, z);
-                if (!pathingOptions.canPassDanger(below))
+                if (pathingOptions.isDangerousToPath(below))
                 {
                     return false;
                 }
@@ -1460,7 +1460,7 @@ public abstract class AbstractPathJob implements Callable<Path>, IPathJob
                              || !block.getBlock().properties.hasCollision;
                 }
             }
-            else if (!pathingOptions.canPassDanger(block))
+            else if (pathingOptions.isDangerousToPath(block))
             {
                 return false;
             }
@@ -1471,9 +1471,9 @@ public abstract class AbstractPathJob implements Callable<Path>, IPathJob
                     return true;
                 }
 
-                if (PathfindingUtils.isLavaState(block))
+                if (PathfindingUtils.isLava(block))
                 {
-                    return pathingOptions.canPassDanger(block);
+                    return !pathingOptions.isDangerousToPath(block);
                 }
 
                 if (ShapeUtil.isEmpty(shape) || ShapeUtil.max(shape, Direction.Axis.Y) <= 0.1

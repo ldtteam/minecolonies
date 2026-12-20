@@ -70,7 +70,7 @@ public enum DangerSurfaceType
         }
 
         // If lava isn't dangerous, we can walk on it...
-        if (PathfindingUtils.isLavaState(blockState))
+        if (PathfindingUtils.isLava(blockState))
         {
             return DangerSurfaceType.WALKABLE;
         }

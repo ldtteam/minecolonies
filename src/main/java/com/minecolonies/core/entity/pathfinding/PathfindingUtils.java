@@ -326,7 +326,7 @@ public class PathfindingUtils
      * @param state
      * @return
      */
-    public static boolean isLavaState(final BlockState state)
+    public static boolean isLava(final BlockState state)
     {
         final Fluid fluid = state.getFluidState().getType();
 
@@ -338,42 +338,6 @@ public class PathfindingUtils
         }
 
         return false;
-    }
-
-    /**
-     * Check if the block at this position is lava.
-     *
-     * @param pos         the pos in the world.
-     * @param pState      existing blockstate or null
-     * @param pFluidState existing fluidstate or null
-     * @return true if so.
-     */
-    public static boolean isLava(@NotNull final BlockGetter world, final BlockPos pos, @Nullable BlockState pState, @Nullable FluidState pFluidState)
-    {
-        BlockState state = pState;
-        if (state == null)
-        {
-            state = world.getBlockState(pos);
-        }
-
-        if (state.getBlock() == Blocks.LAVA)
-        {
-            return true;
-        }
-
-        FluidState fluidState = pFluidState;
-        if (fluidState == null)
-        {
-            fluidState = world.getFluidState(pos);
-        }
-
-        if (fluidState == empty || fluidState.isEmpty())
-        {
-            return false;
-        }
-
-        final Fluid fluid = fluidState.getType();
-        return fluid == Fluids.LAVA || fluid == Fluids.FLOWING_LAVA;
     }
 
     /**
@@ -474,7 +438,7 @@ public class PathfindingUtils
             block instanceof SweetBerryBushBlock ||
             block instanceof PowderSnowBlock ||
             block == Blocks.LAVA_CAULDRON ||
-            PathfindingUtils.isLavaState(blockState);
+            PathfindingUtils.isLava(blockState);
     }
 
     /**
