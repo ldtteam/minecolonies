@@ -447,17 +447,15 @@ public class EntityAIWorkStablemaster extends AbstractEntityAIHerder<JobStablema
         boolean hasNeededItem = false;
         boolean didWork = false;
 
-        if (InventoryUtils.getItemCountInProvider(worker, i -> i.is(neededItem)) <= 0)
+        if (!InventoryUtils.hasItem(worker.getInventoryCitizen(), i -> i.is(neededItem)))
         {
-            if (InventoryUtils.hasBuildingEnoughElseCount(building, i -> i.is(neededItem), 1) > 0)
+            if (building.hasEnoughElseCount( i -> i.is(neededItem), 1) > 0)
             {
-                walkToBuilding();
-
-                int buildingSlot = InventoryUtils.findFirstSlotInProviderNotEmptyWith(building, itemStack -> itemStack.is(neededItem));
-                if (buildingSlot >= 0)
+                if (!walkToBuilding())
                 {
-                    this.takeItemStackFromProvider(building, buildingSlot);
+                    return false;
                 }
+                building.extractInto(worker.getInventoryCitizen(), stack -> stack.is(neededItem), 1);
             }
         }
         else
@@ -465,7 +463,7 @@ public class EntityAIWorkStablemaster extends AbstractEntityAIHerder<JobStablema
             hasNeededItem  = true;
         }
 
-        int slotOfStack = InventoryUtils.findFirstSlotInItemHandlerNotEmptyWith(worker.getItemHandlerCitizen(), itemStack -> itemStack.is(neededItem));
+        int slotOfStack = InventoryUtils.getMatchingSlot(worker.getItemHandlerCitizen(), itemStack -> itemStack.is(neededItem));
 
         if (hasNeededItem || slotOfStack >= 0)
         {
@@ -579,8 +577,8 @@ public class EntityAIWorkStablemaster extends AbstractEntityAIHerder<JobStablema
         {
             if (!horseToRetrieve.isAlive() 
                 || horseToRetrieve.isRemoved() 
-                || (horseToRetrieve instanceof CavalryHorseEntity cav && cav.hasCavalryRider()) 
-                || (horseToRetrieve instanceof CavalryHorseEntity cav && cav.hasReservation()))
+                || (horseToRetrieve instanceof CavalryHorseEntity cav1 && cav1.hasCavalryRider())
+                || (horseToRetrieve instanceof CavalryHorseEntity cav2 && cav2.hasReservation()))
             {
                 detachHorse(horseToRetrieve);
                 horseToRetrieve = null;
