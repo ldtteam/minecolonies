@@ -58,7 +58,7 @@ public class GiveToolMessage extends AbstractBuildingServerMessage<AbstractBuild
         {
             return;
         }
-        final ItemStack scepter = InventoryUtils.getOrCreateItemAndPutToHotbarAndSelectOrDrop(item, player, item::getDefaultInstance, true);
+        final ItemStack scepter = InventoryUtils.getOrCreateItemAndPutToHotbarAndSelectOrDrop(item, player, item::getDefaultInstance);
 
         building.writeToItemStack(scepter);
 

@@ -113,9 +113,7 @@ public class EntityAIWorkCook extends AbstractEntityAIUsesFurnace<JobCook, Build
     @Override
     protected void extractFromFurnace(final FurnaceBlockEntity furnace)
     {
-        InventoryUtils.transferItemStackIntoNextFreeSlotInItemHandler(
-          new InvWrapper(furnace), RESULT_SLOT,
-          worker.getInventoryCitizen());
+        InventoryUtils.transferFromSlot(new InvWrapper(furnace), worker.getInventoryCitizen(), RESULT_SLOT);
         worker.getCitizenExperienceHandler().addExperience(BASE_XP_GAIN);
         this.incrementActionsDoneAndDecSaturation();
     }
@@ -141,8 +139,7 @@ public class EntityAIWorkCook extends AbstractEntityAIUsesFurnace<JobCook, Build
             return true;
         }
         final int buildingLimit = Math.max(1, building.getBuildingLevel() * building.getBuildingLevel()) * SLOT_PER_LINE;
-        return InventoryUtils.getCountFromBuildingWithLimit(building,
-            FoodUtils.EDIBLE.and(stack -> FoodUtils.canEatLevel(stack, building.getBuildingLevel() - 1)),
+        return building.getItemCountWithLimit(FoodUtils.EDIBLE.and(stack -> FoodUtils.canEatLevel(stack, building.getBuildingLevel() - 1)),
           stack -> stack.getMaxStackSize() * 6) > buildingLimit;
     }
 
@@ -212,7 +209,7 @@ public class EntityAIWorkCook extends AbstractEntityAIUsesFurnace<JobCook, Build
 
             return getState();
         }
-        else if (InventoryUtils.hasItemInItemHandler(handler, canEatPredicate))
+        else if (InventoryUtils.hasItem(handler, canEatPredicate))
         {
             return getState();
         }
@@ -220,7 +217,7 @@ public class EntityAIWorkCook extends AbstractEntityAIUsesFurnace<JobCook, Build
         final int foodSlot = FoodUtils.getBestFoodForCitizen(worker.getInventoryCitizen(), citizenData, module.getMenu());
         if (foodSlot == -1)
         {
-            if (InventoryUtils.getItemCountInItemHandler(worker.getInventoryCitizen(), canEatPredicate) <= 0)
+            if (InventoryUtils.getItemCount(worker.getInventoryCitizen(), canEatPredicate) <= 0)
             {
                 citizenToServe.clear();
                 return START_WORKING;
@@ -237,7 +234,7 @@ public class EntityAIWorkCook extends AbstractEntityAIUsesFurnace<JobCook, Build
         int qty = (int) (Math.max(1.0, (FULL_SATURATION - citizen.getCitizenData().getSaturation()) / FoodUtils.getFoodValue(worker.getInventoryCitizen().getStackInSlot(foodSlot), citizen)));
         // Hand out a bit extra
         qty = (int) Math.ceil(qty * 1.5);
-        if (InventoryUtils.transferXOfItemStackIntoNextFreeSlotInItemHandler(worker.getInventoryCitizen(), foodSlot, qty, citizenData.getInventory()))
+        if (InventoryUtils.transferFromSlot(worker.getInventoryCitizen(), citizenData.getInventory(), foodSlot, qty))
         {
             worker.getCitizenColonyHandler().getColonyOrRegister().getStatisticsManager().incrementBy(FOOD_SERVED, qty, worker.getCitizenColonyHandler().getColonyOrRegister().getDay());
             StatsUtil.trackStatByName(building, FOOD_SERVED_DETAIL, foodName, qty);
@@ -276,16 +273,16 @@ public class EntityAIWorkCook extends AbstractEntityAIUsesFurnace<JobCook, Build
         final IItemHandler handler = new InvWrapper(player.getInventory());
         final RestaurantMenuModule module = worker.getCitizenData().getWorkBuilding().getModule(RESTAURANT_MENU);
         final Predicate<ItemStack> canEatPredicate = stack -> module.getMenu().contains(new ItemStorage(stack));
-        if (InventoryUtils.isItemHandlerFull(handler))
+        if (InventoryUtils.getEmptySlots(handler) == 0)
         {
             return getState();
         }
-        else if (InventoryUtils.hasItemInItemHandler(handler, canEatPredicate))
+        else if (InventoryUtils.hasItem(handler, canEatPredicate))
         {
             return getState();
         }
 
-        final Object2IntMap<ItemStack> transferredItemMap = InventoryUtils.transferFoodUpToSaturation(worker, handler, building.getBuildingLevel() * SATURATION_TO_SERVE, canEatPredicate);
+        final Object2IntMap<ItemStack> transferredItemMap = InventoryUtils.transferFoodUpToSaturation(worker.getInventoryCitizen(), handler, building.getBuildingLevel() * SATURATION_TO_SERVE, canEatPredicate);
         int count = 0;
         for (int v : transferredItemMap.values()) count += v;
 
@@ -369,7 +366,7 @@ public class EntityAIWorkCook extends AbstractEntityAIUsesFurnace<JobCook, Build
         {
             if (citizen.getCitizenJobHandler().getColonyJob() instanceof JobCook
                   || !shouldBeFed(citizen)
-                  || InventoryUtils.hasItemInItemHandler(citizen.getItemHandlerCitizen(), stack -> canEat(stack, citizen)))
+                  || InventoryUtils.hasItem(citizen.getItemHandlerCitizen(), stack -> canEat(stack, citizen)))
             {
                 continue;
             }
@@ -397,9 +394,9 @@ public class EntityAIWorkCook extends AbstractEntityAIUsesFurnace<JobCook, Build
         if (!playerToServe.isEmpty())
         {
             final Predicate<ItemStack> foodPredicate = stack -> module.getMenu().contains(new ItemStorage(stack));
-            if (!InventoryUtils.hasItemInItemHandler(worker.getInventoryCitizen(), foodPredicate))
+            if (!InventoryUtils.hasItem(worker.getInventoryCitizen(), foodPredicate))
             {
-                if (InventoryUtils.hasItemInProvider(building, foodPredicate))
+                if (building.hasItem(foodPredicate))
                 {
                     needsCurrently = new Tuple<>(foodPredicate, STACKSIZE);
                     return GATHERING_REQUIRED_MATERIALS;

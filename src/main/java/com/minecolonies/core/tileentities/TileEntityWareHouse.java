@@ -102,7 +102,6 @@ public class TileEntityWareHouse extends AbstractTileEntityWareHouse
     public List<Tuple<ItemStack, BlockPos>> getMatchingItemStacksInWarehouse(@NotNull final Predicate<ItemStack> itemStackSelectionPredicate)
     {
         List<Tuple<ItemStack, BlockPos>> found = new ArrayList<>();
-        
         if (getBuilding() != null)
         {
             for (@NotNull final BlockPos pos : getBuilding().getContainers())
@@ -112,9 +111,13 @@ public class TileEntityWareHouse extends AbstractTileEntityWareHouse
                     final BlockEntity entity = getLevel().getBlockEntity(pos);
                     if (entity instanceof final TileEntityRack rack && !rack.isEmpty() && rack.getItemCount(itemStackSelectionPredicate) > 0)
                     {
-                        for (final ItemStack stack : (InventoryUtils.filterItemHandler(rack.getInventory(), itemStackSelectionPredicate)))
+                        for (int slot = 0; slot < rack.getInventory().getSlots(); slot++)
                         {
-                            found.add(new Tuple<>(stack, pos));
+                            final ItemStack stack = rack.getInventory().getStackInSlot(slot);
+                            if (!stack.isEmpty() && itemStackSelectionPredicate.test(stack))
+                            {
+                                found.add(new Tuple<>(stack, pos));
+                            }
                         }
                     }
                 }
@@ -126,16 +129,20 @@ public class TileEntityWareHouse extends AbstractTileEntityWareHouse
     @Override
     public void dumpInventoryIntoWareHouse(@NotNull final InventoryCitizen inventoryCitizen)
     {
-        for (int i = 0; i < inventoryCitizen.getSlots(); i++)
+        for (int slot = 0; slot < inventoryCitizen.getSlots(); slot++)
         {
-            final ItemStack stack = inventoryCitizen.getStackInSlot(i);
+            final ItemStack stack = inventoryCitizen.getStackInSlot(slot);
             if (ItemStackUtils.isEmpty(stack))
             {
                 continue;
             }
 
-            @Nullable final AbstractTileEntityRack chest = getRackForStack(stack);
-            if (chest == null)
+            @Nullable final BlockEntity chest = getRackForStack(stack);
+            if (chest instanceof TileEntityRack rack)
+            {
+                InventoryUtils.transferFromSlot(inventoryCitizen, rack.getInventory(), slot);
+            }
+            else
             {
                 if(level.getGameTime() - lastNotification > TICKS_FIVE_MIN)
                 {
@@ -156,10 +163,7 @@ public class TileEntityWareHouse extends AbstractTileEntityWareHouse
                         MessageUtils.format(COM_MINECOLONIES_COREMOD_WAREHOUSE_FULL).sendTo(getColony()).forAllPlayers();
                     }
                 }
-                return;
             }
-
-            InventoryUtils.transferItemStackIntoNextBestSlotInItemHandler(inventoryCitizen, i, chest.getItemHandlerCap());
         }
     }
 

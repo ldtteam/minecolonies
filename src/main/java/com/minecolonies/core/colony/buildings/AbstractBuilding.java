@@ -76,6 +76,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -845,7 +846,7 @@ public abstract class AbstractBuilding extends AbstractBuildingContainer
         final ItemStack stack = new ItemStack(colony.getWorld().getBlockState(getPosition()).getBlock(), 1);
         colony.writeToItemStack(stack);
         new HutBlockData(this.getBuildingLevel(), false).writeToItemStack(stack);
-        if (InventoryUtils.addItemStackToProvider(IItemHandlerCapProvider.wrap(player, false), stack))
+        if (InventoryUtils.insert(new PlayerMainInvWrapper(player.getInventory()), stack).isEmpty())
         {
             this.destroy();
             colony.getWorld().destroyBlock(this.getPosition(), false);
@@ -1224,45 +1225,6 @@ public abstract class AbstractBuilding extends AbstractBuildingContainer
     protected boolean keepFood()
     {
         return true;
-    }
-
-    /**
-     * Try to transfer a stack to one of the inventories of the building and force the transfer.
-     *
-     * @param stack the stack to transfer.
-     * @param world the world to do it in.
-     * @return the itemStack which has been replaced or the itemStack which could not be transfered
-     */
-    @Override
-    @Nullable
-    public ItemStack forceTransferStack(final ItemStack stack, final Level world)
-    {
-        if (getTileEntity() == null)
-        {
-            for (final BlockPos pos : containerList)
-            {
-                final BlockEntity tempTileEntity = world.getBlockEntity(pos);
-                final IItemHandlerCapProvider wrapped = IItemHandlerCapProvider.wrap(tempTileEntity);
-                if (tempTileEntity instanceof ChestBlockEntity && !InventoryUtils.isProviderFull(wrapped))
-                {
-                    return forceItemStackToProvider(wrapped, stack);
-                }
-            }
-        }
-        else
-        {
-            return forceItemStackToProvider(getTileEntity(), stack);
-        }
-        return stack;
-    }
-
-    @Nullable
-    private ItemStack forceItemStackToProvider(@NotNull final IItemHandlerCapProvider provider, @NotNull final ItemStack itemStack)
-    {
-        final List<ItemStorage> localAlreadyKept = new ArrayList<>();
-        return InventoryUtils.forceItemStackToProvider(provider,
-          itemStack,
-          (ItemStack stack) -> EntityAIWorkDeliveryman.workerRequiresItem(this, stack, localAlreadyKept) != stack.getCount());
     }
 
     //------------------------- Ending Required Tools/Item handling -------------------------//

@@ -100,9 +100,7 @@ public class WindowResourceList extends AbstractWindowSkeleton
             }
             else
             {
-                amountToSet =
-                  InventoryUtils.getItemCountInItemHandler(new InvWrapper(inventory),
-                    stack -> !ItemStackUtils.isEmpty(stack) && ItemStackUtils.compareItemStacksIgnoreStackSize(stack, resource.getItemStack()));
+                amountToSet = InventoryUtils.getItemCount(new PlayerMainInvWrapper(inventory), stack -> !ItemStackUtils.isEmpty(stack) && ItemStackUtils.compareItemStacksIgnoreStackSize(stack, resource.getItemStack()));
             }
 
             resource.setPlayerAmount(amountToSet);

@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.reflect.TypeToken;
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.buildings.IBuilding;
+import com.minecolonies.api.colony.buildings.ICommonBuilding;
 import com.minecolonies.api.colony.interactionhandling.ChatPriority;
 import com.minecolonies.api.colony.jobs.IJob;
 import com.minecolonies.api.colony.permissions.IPermissions;
@@ -51,7 +52,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -576,60 +576,54 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
                 {
                     Log.getLogger().warn("Resolver died for finished request. Oopsy. " + worker.getCitizenData().getName() + " witnessed it.", ex);
                 }
-                final ILocation pickupLocation = resolver instanceof StationRequestResolver ? resolver.getLocation() : building.getLocation();
+                final BlockPos pickupLocation = resolver instanceof StationRequestResolver ? resolver.getLocation().getInDimensionLocation() : building.getPosition();
+                final ICommonBuilding receivingBuilding = building.getColony().getCommonBuildingManager().getBuilding(pickupLocation);
 
-                if (!walkToWorkPos(pickupLocation.getInDimensionLocation()) || !WorldUtil.isBlockLoaded(world, pickupLocation.getInDimensionLocation()))
+                if (!walkToWorkPos(pickupLocation) || !WorldUtil.isBlockLoaded(world, pickupLocation))
                 {
                     return NEEDS_ITEM;
                 }
-                final BlockEntity blockEntity = world.getBlockEntity(pickupLocation.getInDimensionLocation());
+                final BlockEntity blockEntity = world.getBlockEntity(pickupLocation);
                 if (blockEntity == null)
                 {
                     return NEEDS_ITEM;
                 }
 
-                boolean async = false;
                 if (worker.getCitizenData().isRequestAsync(firstDeliverableRequest.getId()))
                 {
-                    async = true;
                     job.getAsyncRequests().remove(firstDeliverableRequest.getId());
                 }
 
                 building.markRequestAsAccepted(worker.getCitizenData(), firstDeliverableRequest.getId());
 
-                final IItemHandlerCapProvider wrappedBlockEntity = IItemHandlerCapProvider.wrap(blockEntity);
-                final List<IItemHandler> validHandlers = Lists.newArrayList();
-                validHandlers.add(worker.getItemHandlerCitizen());
-                validHandlers.addAll(InventoryUtils.getItemHandlersFromProvider(wrappedBlockEntity));
-
-                //Check if we either have the requested Items in our inventory or if they are in the building.
-                if (InventoryUtils.areAllItemsInItemHandlerList(firstDeliverableRequest.getDeliveries(), validHandlers))
+                if (receivingBuilding == null)
                 {
-                    final List<ItemStorage> niceToHave = itemsNiceToHave();
-                    final List<ItemStack> contained = InventoryUtils.getContainedFromItemHandler(firstDeliverableRequest.getDeliveries(), worker.getItemHandlerCitizen());
-
-                    InventoryUtils.moveItemStacksWithPossibleSwap(
-                      worker.getItemHandlerCitizen(),
-                      InventoryUtils.getItemHandlersFromProvider(wrappedBlockEntity),
-                      firstDeliverableRequest.getDeliveries(),
-                      itemStack ->
-                        contained.stream().anyMatch(stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, stack)) ||
-                          niceToHave.stream().anyMatch(storage -> ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, storage.getItemStack()))
-                    );
                     return NEEDS_ITEM;
                 }
-                else
+
+                // Instead of swapping if we can't pick up the full request we go dump (and recompute inventory, which is okay).
+                // Instead of re-requesting we're just happy with what we've got and let the AI re-request the appropriate quantity.
+                boolean goDump = false;
+                for (final ItemStorage delivery : ItemStorage.summarize(firstDeliverableRequest.getDeliveries()))
                 {
-                    //Seems like somebody else picked up our stack.
-                    //Lets try this again.
-                    if (async)
+                    final int invCount = InventoryUtils.getItemCount(worker.getInventoryCitizen(), delivery.getItemStack());
+                    if (invCount < delivery.getAmount())
                     {
-                        worker.getCitizenData().createRequestAsync(firstDeliverableRequest.getRequest());
+                        final int missing = delivery.getAmount() - invCount;
+                        final Predicate<ItemStack> matchPredicate = stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, delivery.getItemStack());
+                        if (receivingBuilding.hasEnoughElseCount(matchPredicate, missing) >= missing)
+                        {
+                            if (receivingBuilding.extractInto(worker.getInventoryCitizen(), matchPredicate, missing) < missing)
+                            {
+                                goDump = true;
+                            }
+                        }
                     }
-                    else
-                    {
-                        worker.getCitizenData().createRequest(firstDeliverableRequest.getRequest());
-                    }
+                }
+
+                if (goDump)
+                {
+                    incrementActionsDone(getActionsDoneUntilDumping());
                 }
             }
         }
@@ -860,19 +854,7 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
      */
     public boolean checkAndTransferFromHut(@Nullable final ItemStack is)
     {
-        for (final BlockPos pos : building.getContainers())
-        {
-            final BlockEntity entity = world.getBlockEntity(pos);
-            if (entity instanceof final TileEntityRack rack && rack.hasItemStack(is, 1, false))
-            {
-                InventoryUtils.transferItemStackIntoNextBestSlotInItemHandler(rack.getItemHandlerCap(),
-                    (stack) -> ItemStackUtils.compareItemStacksIgnoreStackSize(is, stack),
-                    getInventory());
-                return true;
-            }
-        }
-
-        return false;
+        return building.extractInto(getInventory(), stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, is), is.getCount()) > 0;
     }
 
     /**
@@ -918,41 +900,6 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
     private void workOnBlock(@Nullable final BlockPos target, final int timeout)
     {
         this.currentWorkingLocation = target;
-    }
-
-    /**
-     * Finds the first @see ItemStack the type of {@code is}. It will be taken from the chest and placed in the worker inventory. Make sure that the worker stands next the chest to
-     * not break immersion. Also make sure to have inventory space for the stack.
-     *
-     * @param entity   the tileEntity chest or building.
-     * @param toolType the type of tool.
-     * @param minLevel the min tool level.
-     * @param maxLevel the max tool level.
-     * @return true if found the tool.
-     */
-    public boolean retrieveToolInTileEntity(final BlockEntity entity, final EquipmentTypeEntry toolType, final int minLevel, final int maxLevel)
-    {
-        if (ModEquipmentTypes.none.get().equals(toolType))
-        {
-            return false;
-        }
-        return InventoryFunctions.matchFirstInProviderWithAction(
-          IItemHandlerCapProvider.wrap(entity),
-          stack -> ItemStackUtils.hasEquipmentLevel(stack, toolType, minLevel, maxLevel),
-          this::takeItemStackFromProvider
-        );
-    }
-
-    /**
-     * Takes whatever is in that slot of the worker chest and puts it in his inventory. If the inventory is full, only the fitting part will be moved. Beware this method shouldn't
-     * be private, because the generic access won't work within a lambda won't work else.
-     *
-     * @param provider  The provider to take from.
-     * @param slotIndex The slot to take.
-     */
-    public void takeItemStackFromProvider(@NotNull final IItemHandlerCapProvider provider, final int slotIndex)
-    {
-        InventoryUtils.transferItemStackIntoNextBestSlotFromProvider(provider, slotIndex, worker.getInventoryCitizen());
     }
 
     /**
@@ -1083,7 +1030,7 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
     {
         final int maxToolLevel = worker.getCitizenColonyHandler().getWorkBuilding().getMaxEquipmentLevel();
         final InventoryCitizen inventory = worker.getInventoryCitizen();
-        if (InventoryUtils.isEquipmentInItemHandler(inventory, toolType, minimalLevel, maxToolLevel))
+        if (InventoryUtils.hasItem(inventory, stack -> ItemStackUtils.hasEquipmentLevel(stack, toolType, minimalLevel, maxToolLevel)))
         {
             return false;
         }
@@ -1101,37 +1048,15 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
      */
     public boolean retrieveToolInHut(final EquipmentTypeEntry toolType, final int minimalLevel)
     {
+        if (ModEquipmentTypes.none.get().equals(toolType))
+        {
+            return false;
+        }
+
         if (building != null)
         {
             final Predicate<ItemStack> toolPredicate = stack -> ItemStackUtils.hasEquipmentLevel(stack, toolType, minimalLevel, building.getMaxEquipmentLevel());
-            for (final BlockPos pos : building.getContainers())
-            {
-                final BlockEntity entity = world.getBlockEntity(pos);
-                if (entity instanceof final TileEntityRack rack)
-                {
-                    if (ModEquipmentTypes.none.get().equals(toolType))
-                    {
-                        return false;
-                    }
-
-                    if (rack.hasItemStack(toolPredicate))
-                    {
-                        if (InventoryUtils.transferItemStackIntoNextBestSlotInItemHandler(rack.getItemHandlerCap(),
-                          toolPredicate,
-                          worker.getInventoryCitizen()))
-                        {
-                            return true;
-                        }
-                    }
-                }
-                else if (entity instanceof ChestBlockEntity)
-                {
-                    if (retrieveToolInTileEntity(building.getTileEntity(), toolType, minimalLevel, building.getMaxEquipmentLevel()))
-                    {
-                        return true;
-                    }
-                }
-            }
+            return building.extractInto(getInventory(), toolPredicate, 1) > 0;
         }
 
         return false;
@@ -1162,7 +1087,7 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
             return afterDump();
         }
 
-        if (InventoryUtils.isBuildingFull(building))
+        if (building.isInventoryFull())
         {
             final ICitizenData citizenData = worker.getCitizenData();
             if (citizenData != null)
@@ -1250,7 +1175,7 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
         boolean dumpAnyway = false;
         if (slotAt + MIN_OPEN_SLOTS * 2 >= totalSize)
         {
-            final long openSlots = InventoryUtils.openSlotCount(worker.getInventoryCitizen());
+            final long openSlots = worker.getInventoryCitizen().getFreeSlots();
             if (openSlots < MIN_OPEN_SLOTS * 2)
             {
                 if (stackToDump.getCount() < CHANCE_TO_DUMP_50)
@@ -1269,8 +1194,12 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
             final int amount = dumpAnyway ? stackToDump.getCount() : buildingWorker.buildingRequiresCertainAmountOfItem(stackToDump, alreadyKept, true, job.getJobRegistryEntry());
             if (amount > 0)
             {
-                final ItemStack activeStack = getInventory().extractItem(slotAt, amount, false);
-                InventoryUtils.transferItemStackIntoNextBestSlotInItemHandler(activeStack, getBuildingToDump().getItemHandlerCap());
+                final ItemStack extracted = getInventory().extractItem(slotAt, amount, false);
+                final ItemStack rest = getBuildingToDump().insert(extracted);
+                if (!rest.isEmpty())
+                {
+                    getInventory().insertItem(slotAt, rest, false);
+                }
 
                 if (getInventory().getHeldItemSlot(InteractionHand.MAIN_HAND) == slotAt)
                 {
@@ -1678,7 +1607,7 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
             return true;
         }
 
-        final int invCount = InventoryUtils.getItemCountInItemHandler(worker.getInventoryCitizen(), s -> ItemStackUtils.compareItemStacksIgnoreStackSize(s, stack));
+        final int invCount = InventoryUtils.getItemCount(worker.getInventoryCitizen(), s -> ItemStackUtils.compareItemStacksIgnoreStackSize(s, stack));
         if (invCount >= minCount)
         {
             return true;
@@ -1688,11 +1617,8 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
         final int updatedMinCount = Math.min(updatedCount, minCount);
 
         // Check if in building and if we could transfer at least "mincount" over.
-        if (InventoryUtils.hasBuildingEnoughElseCount(building, new ItemStorage(stack, true, matchNBT), updatedMinCount) >= updatedMinCount &&
-              updatedCount - InventoryUtils.transferXOfFirstSlotInProviderWithIntoNextFreeSlotInItemHandlerWithResult(
-                building, itemStack -> ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, stack, true, matchNBT),
-                updatedCount,
-                worker.getInventoryCitizen()) >= minCount)
+        if (building.hasEnoughElseCount( new ItemStorage(stack, true, matchNBT), updatedMinCount) >= updatedMinCount
+            && updatedCount - building.extractInto(worker.getInventoryCitizen(), itemStack -> ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, stack, true, matchNBT), updatedCount) >= minCount)
         {
             return true;
         }
@@ -1724,7 +1650,7 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
      */
     public boolean checkIfRequestForItemExistOrCreate(@NotNull final IDeliverable deliverable)
     {
-        final int invCount = InventoryUtils.getItemCountInItemHandler(worker.getInventoryCitizen(), deliverable::matches);
+        final int invCount = InventoryUtils.getItemCount(worker.getInventoryCitizen(), deliverable::matches);
         if (invCount >= deliverable.getCount())
         {
             return true;
@@ -1732,12 +1658,8 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
         final int updatedCount = deliverable.getCount() - invCount;
         final int updatedMinCount = Math.min(updatedCount, deliverable.getMinimumCount());
 
-        if (InventoryUtils.hasBuildingEnoughElseCount(building,
-          deliverable::matches, updatedMinCount) >= updatedMinCount &&
-              InventoryUtils.transferXOfFirstSlotInProviderWithIntoNextFreeSlotInItemHandler(
-                building, deliverable::matches,
-                updatedCount,
-                worker.getInventoryCitizen()))
+        if (building.hasEnoughElseCount(deliverable::matches, updatedMinCount) >= updatedMinCount
+            && building.extractInto(worker.getInventoryCitizen(), deliverable::matches, updatedCount) > 0)
         {
             return true;
         }
@@ -1761,17 +1683,13 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
      */
     public boolean checkIfRequestForTagExistOrCreateAsync(@NotNull final TagKey<Item> tag, final int count)
     {
-        if (InventoryUtils.hasItemInItemHandler(worker.getInventoryCitizen(), stack -> stack.is(tag) && stack.getCount() >= count))
+        if (InventoryUtils.hasItem(worker.getInventoryCitizen(), stack -> stack.is(tag) && stack.getCount() >= count))
         {
             return true;
         }
 
-        if (InventoryUtils.hasBuildingEnoughElseCount(building,
-          itemStack -> itemStack.is(tag), count) >= count &&
-              InventoryUtils.transferXOfFirstSlotInProviderWithIntoNextFreeSlotInItemHandler(
-                building, itemStack -> itemStack.is(tag),
-                count,
-                worker.getInventoryCitizen()))
+        if (building.hasEnoughElseCount(itemStack -> itemStack.is(tag), count) >= count
+            && building.extractInto(worker.getInventoryCitizen(), itemStack -> itemStack.is(tag), count) > 0)
         {
             return true;
         }
@@ -1799,12 +1717,12 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
     private boolean tryTransferFromPosToWorkerIfNeeded(final BlockPos pos, @NotNull final Tuple<Predicate<ItemStack>, Integer> predicate)
     {
         final BlockEntity entity = world.getBlockEntity(pos);
-        if (entity == null)
+        if (!(entity instanceof TileEntityRack rackEntity))
         {
             return true;
         }
 
-        int existingAmount = InventoryUtils.getItemCountInItemHandler(worker.getInventoryCitizen(), predicate.getA());
+        int existingAmount = InventoryUtils.getItemCount(worker.getInventoryCitizen(), predicate.getA());
         int amount;
         if (predicate.getB() > existingAmount)
         {
@@ -1815,8 +1733,8 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
             return true; // has already needed transfers...
         }
 
-        InventoryUtils.transferXOfFirstSlotInProviderWithIntoNextFreeSlotInItemHandlerWithResult(IItemHandlerCapProvider.wrap(entity), predicate.getA(), amount, worker.getInventoryCitizen());
-        existingAmount = InventoryUtils.getItemCountInItemHandler(worker.getInventoryCitizen(), predicate.getA());
+        InventoryUtils.transfer(rackEntity.getInventory(), worker.getInventoryCitizen(), predicate.getA(), amount);
+        existingAmount = InventoryUtils.getItemCount(worker.getInventoryCitizen(), predicate.getA());
         // has already needed transfers...
         return existingAmount >= predicate.getB();
     }
@@ -1919,5 +1837,21 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
     public boolean canGoIdle()
     {
         return false;
+    }
+
+    /**
+     * Verifies if there is one equipment with an acceptable level in a worker's inventory.
+     *
+     * @param equipmentType      the type of equipment needed
+     * @param requiredLevel the minimum equipment level
+     * @param maximumLevel  the worker's hut level
+     * @return true if equipment is acceptable
+     */
+    public boolean hasEquipmentWithLevel(final EquipmentTypeEntry equipmentType, final int requiredLevel, final int maximumLevel)
+    {
+        return InventoryUtils.hasItem(worker.getInventoryCitizen(),
+            (ItemStack stack) -> (!ItemStackUtils.isEmpty(stack) && (equipmentType.checkIsEquipment(stack) && ItemStackUtils.verifyEquipmentLevel(stack,
+                equipmentType.getMiningLevel(stack),
+                requiredLevel, maximumLevel))));
     }
 }

@@ -236,9 +236,9 @@ public class TileEntityColonyBuilding extends AbstractTileEntityColonyBuilding i
                 if (WorldUtil.isBlockLoaded(level, pos))
                 {
                     final BlockEntity entity = getLevel().getBlockEntity(pos);
-                    if (entity instanceof final AbstractTileEntityRack rack)
+                    if (entity instanceof AbstractTileEntityRack tileEntityRack)
                     {
-                        if (rack.hasItemStack(notEmptyPredicate))
+                        if (tileEntityRack.hasItemStack(notEmptyPredicate))
                         {
                             return pos;
                         }

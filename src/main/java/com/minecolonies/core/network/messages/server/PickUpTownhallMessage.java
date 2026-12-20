@@ -69,7 +69,7 @@ public class PickUpTownhallMessage extends AbstractServerPlayMessage implements 
         }
 
         final ItemStack stack = new ItemStack(ModBlocks.blockHutTownHall, 1);
-        if (InventoryUtils.addItemStackToItemHandler(new InvWrapper(sender.getInventory()), stack))
+        if (InventoryUtils.insert(new PlayerMainInvWrapper(sender.getInventory()), stack).isEmpty())
         {
             world.destroyBlock(pos, false);
         }

@@ -137,9 +137,7 @@ public class EntityAIWorkFlorist extends AbstractEntityAIInteract<JobFlorist, Bu
     @Override
     protected void updateRenderMetaData()
     {
-        worker.setRenderMetadata(
-          (InventoryUtils.hasItemInItemHandler(worker.getItemHandlerCitizen(), stack -> stack.is(ItemTags.FLOWERS)) ? RENDER_META_FLOWERS : "")
-            + (getState() == IDLE ? "" : RENDER_META_WORKING));
+        worker.setRenderMetadata((InventoryUtils.hasItem(worker.getItemHandlerCitizen(), stack -> stack.is(ItemTags.FLOWERS)) ? RENDER_META_FLOWERS : "") + (getState() == IDLE ? "" : RENDER_META_WORKING));
     }
 
     /**
@@ -168,10 +166,10 @@ public class EntityAIWorkFlorist extends AbstractEntityAIInteract<JobFlorist, Bu
             return DECIDE;
         }
 
-        final int amountOfCompostInInv = InventoryUtils.getItemCountInItemHandler(worker.getInventoryCitizen(), IS_COMPOST);
+        final int amountOfCompostInInv = InventoryUtils.getItemCount(worker.getInventoryCitizen(), IS_COMPOST);
         if (amountOfCompostInInv <= 0)
         {
-            final int amountOfCompostInBuilding = InventoryUtils.hasBuildingEnoughElseCount(building, IS_COMPOST, 1);
+            final int amountOfCompostInBuilding = building.hasEnoughElseCount( IS_COMPOST, 1);
             if (amountOfCompostInBuilding > 0)
             {
                 needsCurrently = new Tuple<>(IS_COMPOST, STACKSIZE);
@@ -225,14 +223,14 @@ public class EntityAIWorkFlorist extends AbstractEntityAIInteract<JobFlorist, Bu
         }
 
         final BlockEntity entity = world.getBlockEntity(compostPosition);
-        if (entity instanceof TileEntityCompostedDirt)
+        if (entity instanceof TileEntityCompostedDirt tileEntityCompostedDirt)
         {
             @Nullable final ItemStack stack = building.getFlowerToGrow();
             if (stack != null)
             {
-                if (worker.getRandom().nextInt(200 - getPrimarySkillLevel()) < 0 || InventoryUtils.shrinkItemCountInItemHandler(worker.getInventoryCitizen(), IS_COMPOST))
+                if (worker.getRandom().nextInt(200 - getPrimarySkillLevel()) < 0 || InventoryUtils.extract(worker.getInventoryCitizen(), IS_COMPOST, 1).getB() > 0)
                 {
-                    ((TileEntityCompostedDirt) entity).compost(PERCENT_CHANGE_FOR_GROWTH - (building.getBuildingLevel() * 0.01), building.getFlowerToGrow());
+                    tileEntityCompostedDirt.compost(PERCENT_CHANGE_FOR_GROWTH - (building.getBuildingLevel() * 0.01), building.getFlowerToGrow());
                 }
             }
             else
@@ -310,7 +308,7 @@ public class EntityAIWorkFlorist extends AbstractEntityAIInteract<JobFlorist, Bu
             return false;
         }
 
-        final int shearSlot = InventoryUtils.getFirstSlotOfItemHandlerContainingEquipment(worker.getInventoryCitizen(), ModEquipmentTypes.shears.get(), 0, building.getMaxEquipmentLevel());
+        final int shearSlot = InventoryUtils.getMatchingSlot(worker.getInventoryCitizen(), stack -> ItemStackUtils.hasEquipmentLevel(stack, ModEquipmentTypes.shears.get(), 0, building.getMaxEquipmentLevel()));
         if (shearSlot >= 0)
         {
             CitizenItemUtils.setHeldItem(worker, InteractionHand.MAIN_HAND, shearSlot);

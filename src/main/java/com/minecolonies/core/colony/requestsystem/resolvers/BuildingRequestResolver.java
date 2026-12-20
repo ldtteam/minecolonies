@@ -90,7 +90,7 @@ public class BuildingRequestResolver extends AbstractBuildingDependentRequestRes
             return !requestParent.getRequestOfType(IDeliverable.class).map(d -> d.matches(itemStack)).orElse(false);
         };
 
-        return InventoryUtils.hasBuildingEnoughElseCount(building, pred, request.getRequest().getMinimumCount()) >= request.getRequest().getMinimumCount();
+        return building.hasEnoughElseCount( pred, request.getRequest().getMinimumCount()) >= request.getRequest().getMinimumCount();
     }
 
     @Nullable
@@ -101,7 +101,7 @@ public class BuildingRequestResolver extends AbstractBuildingDependentRequestRes
       @NotNull final AbstractBuilding building)
     {
         final int totalRequested = request.getRequest().getCount();
-        int totalAvailable = InventoryUtils.getCountFromBuilding(building, itemStack -> request.getRequest().matches(itemStack));
+        int totalAvailable = building.getItemCount(itemStack -> request.getRequest().matches(itemStack));
         for (final Map.Entry<ItemStorage, Integer> reserved : building.reservedStacksExcluding(request).entrySet())
         {
             if (request.getRequest().matches(reserved.getKey().getItemStack()))
@@ -135,17 +135,15 @@ public class BuildingRequestResolver extends AbstractBuildingDependentRequestRes
     @Override
     public void resolveForBuilding(@NotNull final IRequestManager manager, @NotNull final IRequest<? extends IDeliverable> request, @NotNull final AbstractBuilding building)
     {
-        final Set<IItemHandlerCapProvider> tileEntities = getCapabilityProviders(manager, building);
-
         final int total = request.getRequest().getCount();
         int current = 0;
         final List<ItemStack> deliveries = new ArrayList<>();
 
-        for (final IItemHandlerCapProvider tile : tileEntities)
+        for (final Map.Entry<IItemHandler, List<Integer>> tuple : building.getMatchingSlots(itemStack -> request.getRequest().matches(itemStack)).entrySet())
         {
-            final List<ItemStack> inv = InventoryUtils.filterProvider(tile, itemStack -> request.getRequest().matches(itemStack));
-            for (final ItemStack stack : inv)
+            for (final int slot : tuple.getValue())
             {
+                final ItemStack stack = tuple.getKey().getStackInSlot(slot);
                 if (!stack.isEmpty() && current < total)
                 {
                     deliveries.add(stack);

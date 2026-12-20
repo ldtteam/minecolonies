@@ -156,9 +156,10 @@ public class EntityAIWorkHealer extends AbstractEntityAIInteract<JobHealer, Buil
                     final ImmutableList<IRequest<? extends Stack>> completed = building.getCompletedRequestsOfType(worker.getCitizenData(), TypeToken.of(Stack.class));
                     for (final ItemStorage cure : disease.cureItems())
                     {
-                        if (!InventoryUtils.hasItemInItemHandler(worker.getInventoryCitizen(), Disease.hasCureItem(cure)))
+                        if (!InventoryUtils.hasItem(worker.getInventoryCitizen(), Disease.hasCureItem(cure)))
                         {
-                            if (InventoryUtils.getCountFromBuilding(building, Disease.hasCureItem(cure)) >= cure.getAmount())
+                            if (InventoryUtils.getItemCount(building.getCapability(ForgeCapabilities.ITEM_HANDLER).orElseGet(null),
+                              Disease.hasCureItem(cure)) >= cure.getAmount())
                             {
                                 needsCurrently = new Tuple<>(Disease.hasCureItem(cure), cure.getAmount());
                                 return GATHERING_REQUIRED_MATERIALS;
@@ -267,8 +268,8 @@ public class EntityAIWorkHealer extends AbstractEntityAIInteract<JobHealer, Buil
 
         for (final ItemStorage cure : disease.cureItems())
         {
-            if (!InventoryUtils.hasItemInItemHandler(worker.getInventoryCitizen(), Disease.hasCureItem(cure))
-                  && InventoryUtils.getCountFromBuilding(building, Disease.hasCureItem(cure)) <= 0)
+            if (!InventoryUtils.hasItem(worker.getInventoryCitizen(), Disease.hasCureItem(cure))
+                  && !InventoryUtils.hasItem(building.getCapability(ForgeCapabilities.ITEM_HANDLER).orElseGet(null), Disease.hasCureItem(cure)))
             {
                 boolean hasRequest = false;
                 for (final IRequest<? extends Stack> request : list)
@@ -339,7 +340,7 @@ public class EntityAIWorkHealer extends AbstractEntityAIInteract<JobHealer, Buil
             {
                 for (final ItemStorage cure : disease.cureItems())
                 {
-                    if (InventoryUtils.getItemCountInItemHandler(worker.getInventoryCitizen(), Disease.hasCureItem(cure)) < cure.getAmount())
+                    if (InventoryUtils.getItemCount(worker.getInventoryCitizen(), Disease.hasCureItem(cure)) < cure.getAmount())
                     {
                         needsCurrently = new Tuple<>(Disease.hasCureItem(cure), 1);
                         return GATHERING_REQUIRED_MATERIALS;
@@ -354,7 +355,7 @@ public class EntityAIWorkHealer extends AbstractEntityAIInteract<JobHealer, Buil
         {
             for (final ItemStorage cure : disease.cureItems())
             {
-                if (InventoryUtils.getItemCountInItemHandler(citizen.getInventoryCitizen(), Disease.hasCureItem(cure)) < cure.getAmount())
+                if (InventoryUtils.getItemCount(citizen.getInventoryCitizen(), Disease.hasCureItem(cure)) < cure.getAmount())
                 {
                     if (!citizen.getInventoryCitizen().hasSpace())
                     {
@@ -362,11 +363,7 @@ public class EntityAIWorkHealer extends AbstractEntityAIInteract<JobHealer, Buil
                         currentPatient = null;
                         return DECIDE;
                     }
-                    InventoryUtils.transferXOfFirstSlotInItemHandlerWithIntoNextFreeSlotInItemHandler(
-                      worker.getInventoryCitizen(),
-                      Disease.hasCureItem(cure),
-                      cure.getAmount(), citizen.getInventoryCitizen()
-                    );
+                    InventoryUtils.transfer(worker.getInventoryCitizen(), citizen.getInventoryCitizen(), Disease.hasCureItem(cure), cure.getAmount());
                 }
             }
         }
@@ -511,7 +508,7 @@ public class EntityAIWorkHealer extends AbstractEntityAIInteract<JobHealer, Buil
     {
         for (final ItemStorage cure : disease.cureItems())
         {
-            if (InventoryUtils.getItemCountInItemHandler(handler, Disease.hasCureItem(cure)) < cure.getAmount())
+            if (InventoryUtils.getItemCount(handler, Disease.hasCureItem(cure)) < cure.getAmount())
             {
                 return false;
             }

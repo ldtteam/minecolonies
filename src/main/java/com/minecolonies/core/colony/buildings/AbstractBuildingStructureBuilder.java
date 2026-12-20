@@ -197,19 +197,7 @@ public abstract class AbstractBuildingStructureBuilder extends AbstractBuilding
     }
 
     @Override
-    public ItemStack forceTransferStack(final ItemStack stack, final Level world)
-    {
-        final ItemStack itemStack = super.forceTransferStack(stack, world);
-        if (ItemStackUtils.isEmpty(itemStack))
-        {
-            this.markDirty();
-        }
-
-        return itemStack;
-    }
-
-    @Override
-    public void deserializeNBT(@NotNull final HolderLookup.Provider provider, final CompoundTag compound)
+    public void deserializeNBT(final CompoundTag compound)
     {
         super.deserializeNBT(provider, compound);
         if (compound.contains(TAG_PROGRESS_POS))

@@ -17,6 +17,7 @@ import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 import static com.minecolonies.api.quests.QuestParseConstant.*;
 
@@ -104,13 +105,19 @@ public class DeliveryObjectiveTemplateTemplate extends DialogueObjectiveTemplate
     @Override
     public boolean hasItem(final Player player, final IQuestInstance colonyQuest)
     {
-        return InventoryUtils.getItemCountInItemHandler(new InvWrapper(player.getInventory()), itemStack -> ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, item, !nbtMode.equals("any"), !nbtMode.equals("any"))) >= quantity;
+        return InventoryUtils.getItemCount(new PlayerMainInvWrapper(player.getInventory()), itemStack -> ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, item, !nbtMode.equals("any"), !nbtMode.equals("any"))) >= quantity;
     }
 
     @Override
     public boolean tryDiscountItem(final Player player, final IQuestInstance colonyQuest)
     {
-        return InventoryUtils.attemptReduceStackInItemHandler(new InvWrapper(player.getInventory()), this.item, this.quantity, nbtMode.equals("any"), nbtMode.equals("any"));
+        final Predicate<ItemStack> predicate = stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, this.item, !nbtMode.equals("any"), !nbtMode.equals("any"));
+        if (InventoryUtils.getItemCount(new PlayerMainInvWrapper(player.getInventory()), predicate) >= this.quantity)
+        {
+            InventoryUtils.extract(new PlayerMainInvWrapper(player.getInventory()), predicate, this.quantity);
+            return true;
+        }
+        return false;
     }
 
     @Override

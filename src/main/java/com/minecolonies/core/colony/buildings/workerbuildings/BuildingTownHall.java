@@ -5,6 +5,7 @@ import com.ldtteam.blockui.views.BOWindow;
 import com.minecolonies.api.MinecoloniesAPIProxy;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyView;
+import com.minecolonies.api.colony.buildings.IBuilding;
 import com.minecolonies.api.colony.buildings.modules.IBuildingModule;
 import com.minecolonies.api.colony.buildings.modules.settings.ISettingKey;
 import com.minecolonies.api.colony.buildings.workerbuildings.ITownHall;
@@ -13,8 +14,10 @@ import com.minecolonies.api.colony.buildings.workerbuildings.ITownHallView.MapEn
 import com.minecolonies.api.colony.colonyEvents.descriptions.IColonyEventDescription;
 import com.minecolonies.api.colony.colonyEvents.registry.ColonyEventDescriptionTypeRegistryEntry;
 import com.minecolonies.api.colony.permissions.PermissionEvent;
+import com.minecolonies.api.crafting.ItemStorage;
 import com.minecolonies.api.util.InventoryUtils;
 import com.minecolonies.api.util.Log;
+import com.minecolonies.api.util.WorldUtil;
 import com.minecolonies.core.MineColonies;
 import com.minecolonies.core.client.gui.townhall.WindowMainPage;
 import com.minecolonies.core.colony.Colony;
@@ -23,6 +26,7 @@ import com.minecolonies.core.colony.buildings.modules.BuildingModules;
 import com.minecolonies.core.colony.buildings.modules.settings.BoolSetting;
 import com.minecolonies.core.colony.buildings.modules.settings.SettingKey;
 import com.minecolonies.core.colony.buildings.views.AbstractBuildingView;
+import com.minecolonies.core.tileentities.TileEntityRack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -152,11 +156,22 @@ public class BuildingTownHall extends AbstractBuilding implements ITownHall
         }
 
         final List<ItemStack> maps = new ArrayList<>();
-        for (final ItemStack stack : InventoryUtils.getBuildingInventory(this))
+
+        for (final BlockPos pos : getContainers())
         {
-            if (!stack.isEmpty() && stack.getItem() == Items.FILLED_MAP)
+            if (WorldUtil.isBlockLoaded(colony.getWorld(), pos))
             {
-                maps.add(stack);
+                final BlockEntity entity = colony.getWorld().getBlockEntity(pos);
+                if (entity instanceof TileEntityRack)
+                {
+                    for (final ItemStorage storage : ((TileEntityRack) entity).getAllContent().keySet())
+                    {
+                        if (!storage.isEmpty() && storage.getItem() == Items.FILLED_MAP)
+                        {
+                            maps.add(storage.getItemStack());
+                        }
+                    }
+                }
             }
         }
 
