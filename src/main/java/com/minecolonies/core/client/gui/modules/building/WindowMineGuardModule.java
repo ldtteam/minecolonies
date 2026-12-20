@@ -58,7 +58,7 @@ public class WindowMineGuardModule  extends AbstractModuleWindow<MinerGuardAssig
             {
                 if (assignedGuards < getMaxGuards())
                 {
-                    new GuardSetMinePosMessage(guardbuilding, buildingView.getPosition()).sendToServer();
+                    new GuardSetMinePosMessage(buildingView, buildingView.getPosition(), true).sendToServer();
                     button.setText(Component.translatableEscape("com.minecolonies.coremod.gui.hiring.buttonunassign"));
                     guardbuilding.setMinePos(buildingView.getPosition());
                     assignedGuards++;
@@ -66,7 +66,7 @@ public class WindowMineGuardModule  extends AbstractModuleWindow<MinerGuardAssig
             }
             else if (guardbuilding.getMinePos().equals(buildingView.getPosition()))
             {
-                new GuardSetMinePosMessage(guardbuilding).sendToServer();
+                new GuardSetMinePosMessage(buildingView, buildingView.getPosition(), false).sendToServer();
                 button.setText(Component.translatableEscape("com.minecolonies.coremod.gui.hiring.buttonassign"));
                 guardbuilding.setMinePos(null);
                 assignedGuards--;
