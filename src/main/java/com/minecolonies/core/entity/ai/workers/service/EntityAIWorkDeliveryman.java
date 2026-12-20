@@ -17,7 +17,6 @@ import com.minecolonies.api.util.ItemStackUtils;
 import com.minecolonies.api.util.Log;
 import com.minecolonies.api.util.StatsUtil;
 import com.minecolonies.api.util.constant.Constants;
-import com.minecolonies.core.colony.buildings.AbstractBuilding;
 import com.minecolonies.core.colony.buildings.modules.WorkerBuildingModule;
 import com.minecolonies.core.colony.buildings.workerbuildings.BuildingDeliveryman;
 import com.minecolonies.core.colony.interactionhandling.PosBasedInteraction;
@@ -84,7 +83,7 @@ public class EntityAIWorkDeliveryman extends AbstractEntityAIInteract<JobDeliver
      * Delivery icon
      */
     private final static VisibleCitizenStatus DELIVERING =
-      new VisibleCitizenStatus(new ResourceLocation(Constants.MOD_ID, "textures/icons/work/delivery.png"), "com.minecolonies.gui.visiblestatus.delivery");
+        new VisibleCitizenStatus(new ResourceLocation(Constants.MOD_ID, "textures/icons/work/delivery.png"), "com.minecolonies.gui.visiblestatus.delivery");
 
     /**
      * Render meta backpack.
@@ -110,15 +109,15 @@ public class EntityAIWorkDeliveryman extends AbstractEntityAIInteract<JobDeliver
     {
         super(deliveryman);
         super.registerTargets(
-          /*
-           * Check if tasks should be executed.
-           */
-          new AITarget(IDLE, () -> START_WORKING, 1),
-          new AITarget(START_WORKING, this::checkIfExecute, this::decide, DECISION_DELAY),
-          new AITarget(PREPARE_DELIVERY, this::prepareDelivery, STANDARD_DELAY),
-          new AITarget(DELIVERY, this::deliver, STANDARD_DELAY),
-          new AITarget(PICKUP, this::pickup, PICKUP_DELAY),
-          new AITarget(DUMPING, this::dump, TICKS_SECOND)
+            /*
+             * Check if tasks should be executed.
+             */
+            new AITarget(IDLE, () -> START_WORKING, 1),
+            new AITarget(START_WORKING, this::checkIfExecute, this::decide, DECISION_DELAY),
+            new AITarget(PREPARE_DELIVERY, this::prepareDelivery, STANDARD_DELAY),
+            new AITarget(DELIVERY, this::deliver, STANDARD_DELAY),
+            new AITarget(PICKUP, this::pickup, PICKUP_DELAY),
+            new AITarget(DUMPING, this::dump, TICKS_SECOND)
 
         );
         worker.setCanPickUpLoot(true);
@@ -365,7 +364,7 @@ public class EntityAIWorkDeliveryman extends AbstractEntityAIInteract<JobDeliver
         boolean extracted = false;
         final IItemHandler workerInventory = worker.getInventoryCitizen();
         final List<ItemStorage> itemsToDeliver =
-          job.getTaskListWithSameDestination((IRequest<? extends Delivery>) currentTask).stream().map(r -> new ItemStorage(r.getRequest().getStack())).collect(Collectors.toList());
+            job.getTaskListWithSameDestination((IRequest<? extends Delivery>) currentTask).stream().map(r -> new ItemStorage(r.getRequest().getStack())).collect(Collectors.toList());
 
         for (int i = 0; i < workerInventory.getSlots(); i++)
         {
@@ -399,20 +398,20 @@ public class EntityAIWorkDeliveryman extends AbstractEntityAIInteract<JobDeliver
                     if (targetBuilding.hasModule(WorkerBuildingModule.class))
                     {
                         worker.getCitizenData()
-                          .triggerInteraction(new PosBasedInteraction(Component.translatableEscape(COM_MINECOLONIES_COREMOD_JOB_DELIVERYMAN_NAMEDCHESTFULL,
-                            targetBuilding.getFirstModuleOccurance(WorkerBuildingModule.class).getFirstCitizen().getName()),
-                            ChatPriority.IMPORTANT,
-                            Component.translatableEscape(COM_MINECOLONIES_COREMOD_JOB_DELIVERYMAN_NAMEDCHESTFULL),
-                            targetBuilding.getID()));
+                            .triggerInteraction(new PosBasedInteraction(Component.translatable(COM_MINECOLONIES_COREMOD_JOB_DELIVERYMAN_NAMEDCHESTFULL,
+                                targetBuilding.getFirstModuleOccurance(WorkerBuildingModule.class).getFirstCitizen().getName()),
+                                ChatPriority.IMPORTANT,
+                                Component.translatable(COM_MINECOLONIES_COREMOD_JOB_DELIVERYMAN_NAMEDCHESTFULL),
+                                targetBuilding.getID()));
                     }
                     else
                     {
                         worker.getCitizenData()
-                          .triggerInteraction(new PosBasedInteraction(Component.translatableEscape(COM_MINECOLONIES_COREMOD_JOB_DELIVERYMAN_CHESTFULL,
-                            Component.literal(" :" + targetBuilding.getSchematicName())),
-                            ChatPriority.IMPORTANT,
-                            Component.translatableEscape(COM_MINECOLONIES_COREMOD_JOB_DELIVERYMAN_CHESTFULL),
-                            targetBuildingLocation.getInDimensionLocation()));
+                            .triggerInteraction(new PosBasedInteraction(Component.translatable(COM_MINECOLONIES_COREMOD_JOB_DELIVERYMAN_CHESTFULL,
+                                Component.literal(" :" + targetBuilding.getSchematicName())),
+                                ChatPriority.IMPORTANT,
+                                Component.translatable(COM_MINECOLONIES_COREMOD_JOB_DELIVERYMAN_CHESTFULL),
+                                targetBuildingLocation.getInDimensionLocation()));
                     }
                 }
 
@@ -420,9 +419,9 @@ public class EntityAIWorkDeliveryman extends AbstractEntityAIInteract<JobDeliver
                 workerInventory.insertItem(i, insertionResultStack, false);
             }
             worker.getCitizenColonyHandler()
-              .getColonyOrRegister()
-              .getStatisticsManager()
-              .incrementBy(ITEMS_DELIVERED, count - insertionResultStack.getCount(), worker.getCitizenColonyHandler().getColonyOrRegister().getDay());
+                .getColonyOrRegister()
+                .getStatisticsManager()
+                .incrementBy(ITEMS_DELIVERED, count - insertionResultStack.getCount(), worker.getCitizenColonyHandler().getColonyOrRegister().getDay());
             StatsUtil.trackStatByName(building, DELIVERIES_MADE, targetBuilding.getBuildingDisplayName(), 1);
         }
 
@@ -469,7 +468,7 @@ public class EntityAIWorkDeliveryman extends AbstractEntityAIInteract<JobDeliver
         {
             parallelDeliveryCount++;
             int totalCount = InventoryUtils.getItemCount(worker.getInventoryCitizen(),
-              itemStack -> ItemStackUtils.compareItemStacksIgnoreStackSize(task.getRequest().getStack(), itemStack));
+                itemStack -> ItemStackUtils.compareItemStacksIgnoreStackSize(task.getRequest().getStack(), itemStack));
             int hasCount = 0;
             for (final ItemStack stack : alreadyInInv)
             {
@@ -549,26 +548,14 @@ public class EntityAIWorkDeliveryman extends AbstractEntityAIInteract<JobDeliver
         if ((entity instanceof TileEntityColonyBuilding colonyBuilding && colonyBuilding.getBuilding().hasEnoughElseCount(new ItemStorage(is), is.getCount()) >= is.getCount())
             || (entity instanceof TileEntityRack rack && rack.getCount(new ItemStorage(is)) >= is.getCount()))
         {
-            final IItemHandler handler = entity.getCapability(ForgeCapabilities.ITEM_HANDLER, null).resolve().orElse(null);
+            final IItemHandler handler = ((TileEntityRack) entity).getItemHandlerCap();
             if (handler != null)
             {
                 return InventoryUtils.transfer(handler,
                     worker.getInventoryCitizen(),
-                  stack -> !ItemStackUtils.isEmpty(stack) && ItemStackUtils.compareItemStacksIgnoreStackSize(is, stack, true, true),
-                  is.getCount()) > 0;
+                    stack -> !ItemStackUtils.isEmpty(stack) && ItemStackUtils.compareItemStacksIgnoreStackSize(is, stack, true, true),
+                    is.getCount()) > 0;
             }
-        }
-        else if (entity instanceof final TileEntityRack rack && rack.getCount(new ItemStorage(is)) >= is.getCount())
-        {
-            handler = rack.getItemHandlerCap();
-        }
-
-        if (handler != null)
-        {
-            return InventoryUtils.transferItemStackIntoNextFreeSlotFromItemHandler(handler,
-              stack -> !ItemStackUtils.isEmpty(stack) && ItemStackUtils.compareItemStacksIgnoreStackSize(is, stack, true, true),
-              is.getCount(),
-              worker.getInventoryCitizen());
         }
 
         return false;
@@ -645,8 +632,8 @@ public class EntityAIWorkDeliveryman extends AbstractEntityAIInteract<JobDeliver
         if (worker.getCitizenData() != null)
         {
             worker.getCitizenData()
-              .triggerInteraction(new StandardInteraction(Component.translatableEscape(COM_MINECOLONIES_COREMOD_JOB_DELIVERYMAN_NOWAREHOUSE),
-                ChatPriority.BLOCKING));
+                .triggerInteraction(new StandardInteraction(Component.translatable(COM_MINECOLONIES_COREMOD_JOB_DELIVERYMAN_NOWAREHOUSE),
+                    ChatPriority.BLOCKING));
         }
         return false;
     }

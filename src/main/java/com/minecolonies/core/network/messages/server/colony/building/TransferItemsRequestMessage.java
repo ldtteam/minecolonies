@@ -6,6 +6,7 @@ import com.minecolonies.api.colony.buildings.IBuilding;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
 import com.minecolonies.api.crafting.ItemStorage;
 import com.minecolonies.api.util.*;
+import com.minecolonies.api.util.constant.Constants;
 import com.minecolonies.core.MineColonies;
 import com.minecolonies.core.network.messages.server.AbstractBuildingServerMessage;
 import net.minecraft.ChatFormatting;
@@ -14,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
@@ -90,7 +92,7 @@ public class TransferItemsRequestMessage extends AbstractBuildingServerMessage<I
         Map<ItemStorage, ItemStorage> previousContent = null;
         if (MineColonies.getConfig().getServer().debugInventories.get())
         {
-            previousContent = InvDebugUtil.getAllItemsForProviders(building.getTileEntity(), new PlayerMainInvWrapper(player.getInventory()));
+            previousContent = InvDebugUtil.getAllItemsForProviders(building.getItemHandlerCap(), new PlayerMainInvWrapper(player.getInventory()));
         }
 
         int movedItems = 0;
@@ -137,7 +139,7 @@ public class TransferItemsRequestMessage extends AbstractBuildingServerMessage<I
        
         if (!isCreative && previousContent != null && MineColonies.getConfig().getServer().debugInventories.get())
         {
-            InvDebugUtil.doStorageSetsMatch(previousContent, InvDebugUtil.getAllItemsForProviders(building.getTileEntity(), new PlayerMainInvWrapper(player.getInventory())), true);
+            InvDebugUtil.doStorageSetsMatch(previousContent, InvDebugUtil.getAllItemsForProviders(building.getItemHandlerCap(), new PlayerMainInvWrapper(player.getInventory())), true);
         }
     }
 }

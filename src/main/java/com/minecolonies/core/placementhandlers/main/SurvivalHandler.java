@@ -185,7 +185,7 @@ public class SurvivalHandler implements ISurvivalBlueprintHandler
                 {
                     // Townhall Placement
                     SoundUtils.playSuccessSound(player, player.blockPosition());
-                    InventoryUtils.reduceStackInItemHandler(new InvWrapper(player.getInventory()), inventoryStack, 1);
+                    InventoryUtils.extract(new InvWrapper(player.getInventory()), inventoryStack, 1);
                     AdvancementTriggers.PLACE_STRUCTURE.get().trigger((ServerPlayer) player, anchorBlock.getBlueprintName());
                     return;
                 }
@@ -212,7 +212,7 @@ public class SurvivalHandler implements ISurvivalBlueprintHandler
                     }
                 }
 
-                InventoryUtils.reduceStackInItemHandler(new InvWrapper(player.getInventory()), inventoryStack, 1);
+                InventoryUtils.extract(new InvWrapper(player.getInventory()), inventoryStack, 1);
 
                 @Nullable final IBuilding building = IColonyManager.getInstance().getBuilding(world, blockPos);
                 if (building == null)

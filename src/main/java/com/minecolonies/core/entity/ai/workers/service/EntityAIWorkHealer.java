@@ -158,8 +158,7 @@ public class EntityAIWorkHealer extends AbstractEntityAIInteract<JobHealer, Buil
                     {
                         if (!InventoryUtils.hasItem(worker.getInventoryCitizen(), Disease.hasCureItem(cure)))
                         {
-                            if (InventoryUtils.getItemCount(building.getCapability(ForgeCapabilities.ITEM_HANDLER).orElseGet(null),
-                              Disease.hasCureItem(cure)) >= cure.getAmount())
+                            if (InventoryUtils.getItemCount(building.getItemHandlerCap(), Disease.hasCureItem(cure)) >= cure.getAmount())
                             {
                                 needsCurrently = new Tuple<>(Disease.hasCureItem(cure), cure.getAmount());
                                 return GATHERING_REQUIRED_MATERIALS;
@@ -269,7 +268,7 @@ public class EntityAIWorkHealer extends AbstractEntityAIInteract<JobHealer, Buil
         for (final ItemStorage cure : disease.cureItems())
         {
             if (!InventoryUtils.hasItem(worker.getInventoryCitizen(), Disease.hasCureItem(cure))
-                  && !InventoryUtils.hasItem(building.getCapability(ForgeCapabilities.ITEM_HANDLER).orElseGet(null), Disease.hasCureItem(cure)))
+                  && !InventoryUtils.hasItem(building.getItemHandlerCap(), Disease.hasCureItem(cure)))
             {
                 boolean hasRequest = false;
                 for (final IRequest<? extends Stack> request : list)

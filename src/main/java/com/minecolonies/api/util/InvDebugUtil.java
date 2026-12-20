@@ -4,13 +4,29 @@ import com.minecolonies.api.crafting.ItemStorage;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
-
+import java.util.*;
 
 public class InvDebugUtil
 {
+    /**
+     * Sums up all items in the given provider/handlers
+     *
+     * @param provider inventory provider
+     * @param handlers inventory handlers
+     * @return Map of IdentityItemstorage
+     */
+    public static Map<ItemStorage, ItemStorage> getAllItemsForProviders(final IItemHandler provider, final IItemHandler... handlers)
+    {
+        final Set<IItemHandler> providerHandlers = new HashSet<>();
+        providerHandlers.add(provider);
+        if (handlers != null)
+        {
+            providerHandlers.addAll(Arrays.asList(handlers));
+        }
+
+        return getAllItemsForProviders(providerHandlers);
+    }
+
     /**
      * Sums up all items in the given handlers
      *

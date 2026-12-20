@@ -32,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.function.Predicate;
 
+import static com.ibm.icu.impl.CurrencyData.provider;
 import static com.minecolonies.api.util.constant.EquipmentLevelConstants.TOOL_LEVEL_WOOD_OR_GOLD;
 import static com.minecolonies.api.util.constant.NbtTagConstants.*;
 import static com.minecolonies.core.colony.jobs.AbstractJobStructure.TAG_WORK_ORDER;
@@ -197,7 +198,7 @@ public abstract class AbstractBuildingStructureBuilder extends AbstractBuilding
     }
 
     @Override
-    public void deserializeNBT(final CompoundTag compound)
+    public void deserializeNBT(@NotNull final HolderLookup.Provider provider,final CompoundTag compound)
     {
         super.deserializeNBT(provider, compound);
         if (compound.contains(TAG_PROGRESS_POS))
