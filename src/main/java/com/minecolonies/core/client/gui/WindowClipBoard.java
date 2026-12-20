@@ -176,6 +176,7 @@ public class WindowClipBoard extends AbstractWindowSkeleton
             catch (Exception e)
             {
                 Log.getLogger().warn("Exception trying to retrieve requests:", e);
+                requestManager.reset();
                 return ImmutableList.of();
             }
             return ImmutableList.copyOf(requests);
