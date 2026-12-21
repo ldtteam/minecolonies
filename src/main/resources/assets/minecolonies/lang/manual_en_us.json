@@ -3068,5 +3068,6 @@
 
   "com.minecolonies.core.gui.build.confirm.title": "Are you sure you want to upgrade the building?",
   "com.minecolonies.core.gui.teleport.confirm.title": "Are you sure you want to teleport now?",
-  "com.minecolonies.core.menu.ingredients": "Ingredients"
+  "com.minecolonies.core.menu.ingredients": "Ingredients",
+  "com.minecolonies.core.toofar": "Too far from the building to trigger this functionality."
 }
