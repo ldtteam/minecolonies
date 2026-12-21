@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.IColony;
@@ -69,6 +70,22 @@ public class BuildingStable extends AbstractBuildingGuards
      * The last time the guards patrolled from this stable.
      */
     private long lastPatrolTime = 0;
+
+    /**
+     * Navigation point resolved for the current automatic patrol selection, if any.
+     */
+    @Nullable
+    private BlockPos automaticPatrolPoint;
+
+    /**
+     * Number of colony ticks allowed for cavalry to reach a patrol destination.
+     */
+    private static final int PATROL_EXECUTION_TIMEOUT = 5;
+
+    /**
+     * Whether the selected automatic patrol destination is awaiting its first execution.
+     */
+    private boolean pendingPatrolExecution;
 
     /**
      * The last stable position used.
@@ -261,28 +278,71 @@ public class BuildingStable extends AbstractBuildingGuards
             final StablePatrolTargetsModule patrolTargetsModule = getModule(BuildingModules.STABLE_PATROL_TARGETS);
             patrolTargetsModule.setActivePatrolTarget(null);
 
-            setPatrolTimer(TICKS_SECOND * 60);
+            // Suspend the patrol timeout while cavalry rests.
+            // The cavalry AI resumes patrol execution when the interval expires.
+            setPatrolTimer(0);
             return;
         }
 
         setLastPatrolTime(getColony().getWorld().getGameTime());
         super.startPatrolNext();
+
+        if (pendingPatrolExecution)
+        {
+            // The execution timeout starts when cavalry first requests the selected destination.
+            setPatrolTimer(0);
+        }
     }
 
     /**
-     * Gets the next configured automatic patrol target.
+     * Reports an automatic patrol building as active when cavalry requests its assigned point.
+     * Starts the patrol execution timeout on the first request for each automatic destination.
+     *
+     * @param newTarget whether to select a new destination instead of retrieving the assigned one.
+     * @return the navigation point chosen by the guard building, or {@code null} if unavailable.
+     */
+    @Override
+    @Nullable
+    public BlockPos getNextPatrolTarget(final boolean newTarget)
+    {
+        if (newTarget)
+        {
+            // Only automatic selection resolves a new point through getPatrolTarget().
+            automaticPatrolPoint = null;
+            pendingPatrolExecution = false;
+        }
+
+        final BlockPos destination = super.getNextPatrolTarget(newTarget);
+        final StablePatrolTargetsModule module = getModule(BuildingModules.STABLE_PATROL_TARGETS);
+        final boolean executingAutomaticPatrol = !newTarget && destination != null && destination.equals(automaticPatrolPoint);
+
+        if (executingAutomaticPatrol && pendingPatrolExecution)
+        {
+            setPatrolTimer(PATROL_EXECUTION_TIMEOUT);
+            pendingPatrolExecution = false;
+        }
+
+        module.setActivePatrolTarget(executingAutomaticPatrol ? module.getLastPatrolTarget() : null);
+
+        return destination;
+    }
+
+    /**
+     * Gets the next configured automatic patrol target and resets the pending flag for that destination.
      *
      * @return a patrol point for the next selected building, or {@code null} when no target is available.
      */
     @Override
+    @Nullable
     protected BlockPos getPatrolTarget()
     {
         final StablePatrolTargetsModule patrolTargetsModule = getModule(BuildingModules.STABLE_PATROL_TARGETS);
         final BlockPos buildingPos = patrolTargetsModule.getNextPatrolTarget();
 
-        patrolTargetsModule.setActivePatrolTarget(buildingPos);
+        automaticPatrolPoint = patrolPointForBuilding(buildingPos);
+        pendingPatrolExecution = automaticPatrolPoint != null;
 
-        return patrolPointForBuilding(buildingPos);
+        return automaticPatrolPoint;
     }
 
     /**

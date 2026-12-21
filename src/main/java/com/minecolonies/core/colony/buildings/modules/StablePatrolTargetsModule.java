@@ -1,13 +1,10 @@
 package com.minecolonies.core.colony.buildings.modules;
 
-import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.buildings.IBuilding;
 import com.minecolonies.api.colony.buildings.modules.AbstractBuildingModule;
 import com.minecolonies.api.colony.buildings.modules.IBuildingEventsModule;
 import com.minecolonies.api.colony.buildings.modules.IPersistentModule;
-import com.minecolonies.api.colony.buildings.modules.ITickingModule;
 import com.minecolonies.api.util.BlockPosUtil;
-import com.minecolonies.core.colony.buildings.modules.settings.GuardTaskSetting;
 import com.minecolonies.core.colony.buildings.workerbuildings.BuildingStable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +22,7 @@ import java.util.Set;
 /**
  * Stores the ordered list of buildings selected as automatic cavalry patrol targets.
  */
-public class StablePatrolTargetsModule extends AbstractBuildingModule implements IPersistentModule, IBuildingEventsModule, ITickingModule
+public class StablePatrolTargetsModule extends AbstractBuildingModule implements IPersistentModule, IBuildingEventsModule
 {
     /**
      * NBT tag containing the selected patrol targets.
@@ -124,6 +121,8 @@ public class StablePatrolTargetsModule extends AbstractBuildingModule implements
     @Override
     public void serializeToView(@NotNull final FriendlyByteBuf buf)
     {
+        validateTargets();
+
         buf.writeVarInt(getTargetCapacity());
         buf.writeVarInt(patrolTargets.size());
 
@@ -188,6 +187,17 @@ public class StablePatrolTargetsModule extends AbstractBuildingModule implements
     }
 
     /**
+     * Gets the last automatic selection without advancing the route.
+     *
+     * @return the selected building position, or {@code null} if no building has been selected.
+     */
+    @Nullable
+    public BlockPos getLastPatrolTarget()
+    {
+        return lastPatrolTarget;
+    }
+
+    /**
      * Gets the next selected patrol building. The first target of each runtime route is random, after which targets are returned in
      * persisted list order with wraparound.
      *
@@ -196,10 +206,7 @@ public class StablePatrolTargetsModule extends AbstractBuildingModule implements
     @Nullable
     public BlockPos getNextPatrolTarget()
     {
-        if (validateTargets())
-        {
-            markDirty();
-        }
+        validateTargets();
 
         if (patrolTargets.isEmpty())
         {
@@ -221,35 +228,13 @@ public class StablePatrolTargetsModule extends AbstractBuildingModule implements
     }
 
     /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void onColonyTick(final @NotNull IColony colony)
-    {
-        final boolean listChanged = validateTargets();
-
-        if (listChanged)
-        {
-            markDirty();
-        }
-
-        if (building instanceof BuildingStable stable && (!GuardTaskSetting.PATROL.equals(stable.getTask()) ||
-            stable.getAllAssignedMilitaryUnits().isEmpty()))
-        {
-            setActivePatrolTarget(null);
-        }
-    }
-
-    /**
      * Ensure all patrol targets are valid. (Handles clean-up if buildings are deconstructed/destroyed, etc.)
      */
-    private boolean validateTargets()
+    private void validateTargets()
     {
-        boolean listChanged = false;
-
         if (building == null)
         {
-            return listChanged;
+            return;
         }
 
         final List<BlockPos> validatedTargets = new ArrayList<>();
@@ -277,10 +262,8 @@ public class StablePatrolTargetsModule extends AbstractBuildingModule implements
         {
             patrolTargets.clear();
             patrolTargets.addAll(validatedTargets);
-            listChanged = true;
+            markDirty();
         }
-
-        return listChanged;
     }
 
     /**
