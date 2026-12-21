@@ -116,6 +116,10 @@ public class WindowClipBoard extends AbstractWindowSkeleton
         @Override
         protected Collection<IRequest<?>> getOpenRequests()
         {
+            if (colony == null || colony.getRequestManager() == null)
+            {
+                return ImmutableList.of();
+            }
             final boolean showImportant = this.showImportant.get();
             final IRequestManager requestManager = colony.getRequestManager();
             final List<IRequest<?>> requests = new ArrayList<>();

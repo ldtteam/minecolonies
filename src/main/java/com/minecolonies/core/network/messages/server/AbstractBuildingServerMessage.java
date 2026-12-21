@@ -5,8 +5,10 @@ import com.minecolonies.api.colony.buildings.IBuilding;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
 import com.minecolonies.api.util.Log;
 import com.minecolonies.core.network.IRangeRestrictedPacket;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.network.NetworkEvent;
@@ -80,6 +82,7 @@ public abstract class AbstractBuildingServerMessage<T extends IBuilding> extends
         final IBuilding building = colony.getServerBuildingManager().getBuilding(buildingId);
         if (building == null || ctxIn.getSender() == null || !isInRange(ctxIn.getSender().blockPosition(), building.getID()))
         {
+            ctxIn.getSender().sendSystemMessage(Component.translatable("com.minecolonies.core.toofar").withStyle(ChatFormatting.YELLOW));
             return;
         }
 
