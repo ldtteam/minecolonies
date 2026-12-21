@@ -1618,7 +1618,7 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
 
         // Check if in building and if we could transfer at least "mincount" over.
         if (building.hasEnoughElseCount( new ItemStorage(stack, true, matchNBT), updatedMinCount) >= updatedMinCount
-            && updatedCount - building.extractInto(worker.getInventoryCitizen(), itemStack -> ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, stack, true, matchNBT), updatedCount) >= minCount)
+            && building.extractInto(worker.getInventoryCitizen(), itemStack -> ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, stack, true, matchNBT), updatedCount) >= minCount)
         {
             return true;
         }
