@@ -196,6 +196,15 @@ public class InventoryCitizen implements IItemHandlerModifiable, Nameable
     }
 
     /**
+     * Get the number of free slots (no content) from the citizen.
+     * @return the number of slots.
+     */
+    public int getFreeSlots()
+    {
+        return freeSlots;
+    }
+
+    /**
      * Resize this inventory.
      *
      * @param size       the current size.
@@ -349,7 +358,7 @@ public class InventoryCitizen implements IItemHandlerModifiable, Nameable
         if (equipmentSlot.isArmor())
         {
             final ItemStack armorStack = armorInventory.get(equipmentSlot.getIndex());
-            if (InventoryUtils.addItemStackToItemHandler(this, armorStack))
+            if (InventoryUtils.insert(this, armorStack).isEmpty())
             {
                 markDirty();
                 armorInventory.set(equipmentSlot.getIndex(), ItemStack.EMPTY);

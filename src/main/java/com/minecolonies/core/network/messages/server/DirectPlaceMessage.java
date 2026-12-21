@@ -114,7 +114,7 @@ public class DirectPlaceMessage extends AbstractServerPlayMessage
                 return;
             }
 
-            if (!InventoryUtils.attemptReduceStackInItemHandler(new InvWrapper(player.getInventory()), stack, 1))
+            if (InventoryUtils.extract(new InvWrapper(player.getInventory()), stack, 1).getB() <= 0)
             {
                 return;
             }

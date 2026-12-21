@@ -121,18 +121,18 @@ public class TransferItemsToCitizenRequestMessage extends AbstractColonyServerMe
         final AbstractEntityCitizen citizen = optionalEntityCitizen.get();
         if (!player.isCreative())
         {
-            final int remainder = InventoryUtils.transferXOfFirstSlotInItemHandlerWithIntoNextFreeSlotInItemHandlerWithResult(new InvWrapper(player.getInventory()),
+            final int movedItems = InventoryUtils.transfer(new InvWrapper(player.getInventory()),
+                citizen.getInventoryCitizen(),
                 stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, itemStack),
-                quantity,
-                citizen.getInventoryCitizen());
-            if (remainder > 0)
+                quantity);
+            if (movedItems < quantity)
             {
                 player.displayClientMessage(Component.translatable("com.minecolonies.coremod.citizeninvfull"), true);
             }
         }
         else
         {
-            InventoryUtils.addItemStackToItemHandler(citizen.getInventoryCitizen(), itemStack);
+            InventoryUtils.insert(citizen.getInventoryCitizen(), itemStack);
         }
 
         if (token != null)

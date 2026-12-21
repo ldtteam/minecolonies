@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import static com.minecolonies.api.util.constant.TranslationConstants.WARNING_BUILDING_PICKUP_PLAYER_INVENTORY_FULL;
@@ -69,7 +70,7 @@ public class PickUpTownhallMessage extends AbstractServerPlayMessage implements 
         }
 
         final ItemStack stack = new ItemStack(ModBlocks.blockHutTownHall, 1);
-        if (InventoryUtils.addItemStackToItemHandler(new InvWrapper(sender.getInventory()), stack))
+        if (InventoryUtils.insert(new PlayerMainInvWrapper(sender.getInventory()), stack).isEmpty())
         {
             world.destroyBlock(pos, false);
         }

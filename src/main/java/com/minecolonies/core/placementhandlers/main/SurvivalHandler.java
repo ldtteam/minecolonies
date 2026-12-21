@@ -144,7 +144,7 @@ public class SurvivalHandler implements ISurvivalBlueprintHandler
             final ItemStack stack = new ItemStack(anchorBlock);
             if (EventHandler.onBlockHutPlaced(world, player, anchorBlock, blockPos))
             {
-                final int slot = InventoryUtils.findFirstSlotInItemHandlerWith(new InvWrapper(player.getInventory()), anchorBlock);
+                final int slot = InventoryUtils.getMatchingSlot(new InvWrapper(player.getInventory()), anchorBlock);
                 if (slot == -1 && !player.isCreative())
                 {
                     SoundUtils.playErrorSound(player, player.blockPosition());
@@ -184,7 +184,7 @@ public class SurvivalHandler implements ISurvivalBlueprintHandler
                 {
                     // Townhall Placement
                     SoundUtils.playSuccessSound(player, player.blockPosition());
-                    InventoryUtils.reduceStackInItemHandler(new InvWrapper(player.getInventory()), inventoryStack, 1);
+                    InventoryUtils.extract(new InvWrapper(player.getInventory()), inventoryStack, 1);
                     AdvancementTriggers.PLACE_STRUCTURE.get().trigger((ServerPlayer) player, anchorBlock.getBlueprintName());
                     return;
                 }
@@ -211,7 +211,7 @@ public class SurvivalHandler implements ISurvivalBlueprintHandler
                     }
                 }
 
-                InventoryUtils.reduceStackInItemHandler(new InvWrapper(player.getInventory()), inventoryStack, 1);
+                InventoryUtils.extract(new InvWrapper(player.getInventory()), inventoryStack, 1);
 
                 @Nullable final IBuilding building = IColonyManager.getInstance().getBuilding(world, blockPos);
                 if (building == null)

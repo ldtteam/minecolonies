@@ -509,6 +509,8 @@ public class VisitorCitizen extends AbstractEntityCitizen
         super.defineSynchedData(builder);
         builder.define(DATA_COLONY_ID, citizenColonyHandler == null ? 0 : citizenColonyHandler.getColonyId());
         builder.define(DATA_CITIZEN_ID, citizenId);
+        builder.define(DATA_TEXTURE_SUFFIX, "_b");
+        builder.define(DATA_STYLE, "default");
     }
 
     @Override

@@ -14,10 +14,7 @@ import com.minecolonies.api.colony.interactionhandling.IChatPriority;
 import com.minecolonies.api.colony.interactionhandling.IInteractionResponseHandler;
 import com.minecolonies.api.colony.interactionhandling.ModInteractionResponseHandlers;
 import com.minecolonies.api.eventbus.events.colony.citizens.CitizenAddedModEvent;
-import com.minecolonies.api.util.InventoryUtils;
-import com.minecolonies.api.util.MessageUtils;
-import com.minecolonies.api.util.StatsUtil;
-import com.minecolonies.api.util.Tuple;
+import com.minecolonies.api.util.*;
 import com.minecolonies.api.util.constant.Constants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -27,8 +24,11 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
+
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
 
 import static com.minecolonies.api.util.constant.StatisticsConstants.VISITORS_ABSCONDED;
 import static com.minecolonies.api.util.constant.StatisticsConstants.VISITORS_RECRUITED;
@@ -135,7 +135,7 @@ public class RecruitmentInteraction extends ServerCitizenInteraction
         // Validate recruitment before returning true
         if (response.equals(recruitAnswer.getA()) && data instanceof IVisitorViewData)
         {
-            if (player.isCreative() || InventoryUtils.getItemCountInItemHandler(new InvWrapper(player.getInventory()), ((IVisitorViewData) data).getRecruitCost().getItem())
+            if (player.isCreative() || InventoryUtils.getItemCount(new PlayerMainInvWrapper(player.getInventory()), ((IVisitorViewData) data).getRecruitCost().getItem())
                   >= ((IVisitorViewData) data).getRecruitCost().getCount())
             {
                 return super.onClientResponseTriggered(responseId, player, data, window);
@@ -152,15 +152,16 @@ public class RecruitmentInteraction extends ServerCitizenInteraction
     public void onServerResponseTriggered(final int responseId, final Player player, final ICitizenData data)
     {
         final Component response = getPossibleResponses().get(responseId);
-        if (response.equals(recruitAnswer.getA()) && data instanceof IVisitorData)
+        if (response.equals(recruitAnswer.getA()) && data instanceof IVisitorData visitorData)
         {
             IColony colony = data.getColony();
             if (colony.getCitizenManager().getCurrentCitizenCount() < colony.getCitizenManager().getPotentialMaxCitizens())
             {
-                if (player.isCreative() || InventoryUtils.attemptReduceStackInItemHandler(new InvWrapper(player.getInventory()),
-                  ((IVisitorData) data).getRecruitCost(),
-                  ((IVisitorData) data).getRecruitCost().getCount(), true, true))
+                final Predicate<ItemStack> predicate = stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(visitorData.getRecruitCost(), stack, false, false);
+                if (player.isCreative() || InventoryUtils.getItemCount(new PlayerMainInvWrapper(player.getInventory()), predicate) >= visitorData.getRecruitCost().getCount())
                 {
+                    InventoryUtils.extract(new PlayerMainInvWrapper(player.getInventory()), predicate, visitorData.getRecruitCost().getCount());
+
                     // Recruits visitor as new citizen and respawns entity
                     colony.getVisitorManager().removeCivilian(data);
                     data.setHomeBuilding(null);

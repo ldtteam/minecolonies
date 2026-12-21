@@ -74,7 +74,7 @@ public class WindowSuggestBuildTool extends AbstractWindowSkeleton
      */
     private void buildToolClicked()
     {
-        if (InventoryUtils.findFirstSlotInItemHandlerWith(new InvWrapper(Minecraft.getInstance().player.getInventory()), ModItems.buildTool.get()) != -1)
+        if (InventoryUtils.getMatchingSlot(new InvWrapper(Minecraft.getInstance().player.getInventory()), ModItems.buildTool.get()) != -1)
         {
             new SwitchBuildingWithToolMessage(stack).sendToServer();
             new WindowExtendedBuildTool(this.pos, GROUNDSTYLE_RELATIVE, mc.level.registryAccess()).open();

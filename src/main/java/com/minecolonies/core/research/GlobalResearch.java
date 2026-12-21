@@ -12,10 +12,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
-
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -172,7 +173,7 @@ public class GlobalResearch implements IGlobalResearch
     }
 
     /**
-     * Checks if there are enough resources between the player inventory 
+     * Checks if there are enough resources between the player inventory
      * and the university's inventory to start this research.
      *
      * @param player the player to check.
@@ -187,46 +188,30 @@ public class GlobalResearch implements IGlobalResearch
             return true;
         }
 
-        final IItemHandler playerInventory = new InvWrapper(player.getInventory());
+        final IItemHandler playerInventory = new PlayerMainInvWrapper(player.getInventory());
 
         ICommonBuilding buildingInv = BuildingUtils.commonBuildingFromPosition(player.level(), universityPos);
 
         for (final SizedIngredient ingredient : costList)
         {
-            final int required = ingredient.count();
-            if (required <= 0)
-            {
-                continue;
-            }
-
-            int buildingCount = 0;
-            int playerCount = 0;
-
-            // 1) Count from university/building inventory (allows enchanted/custom named)
+            int totalCount = 0;
             if (buildingInv != null)
             {
-                buildingCount += InventoryUtils.hasBuildingEnoughElseCount(
-                    buildingInv,
-                    stack -> IGlobalResearch.isUniversityResearchMatch(stack, ingredient),
-                    required
-                );
+                final int count = buildingInv.hasEnoughElseCount(stack -> IGlobalResearch.isUniversityResearchMatch(stack, ingredient), ingredient.count());
+                totalCount += count;
             }
 
-            // 2) If still short, count from player inventory (reject enchanted/custom named)
-            if (buildingCount < required)
+            if (totalCount < ingredient.count())
             {
-                playerCount = InventoryUtils.getItemCountInItemHandler(
-                    playerInventory,
-                    stack -> IGlobalResearch.isPlayerResearchMatch(stack, ingredient)
-                );
+                final int count = InventoryUtils.getItemCount(playerInventory, stack -> IGlobalResearch.isPlayerResearchMatch(stack, ingredient));
+                totalCount += count;
             }
 
-            if ((buildingCount + playerCount) < required)
+            if (totalCount < ingredient.count())
             {
                 return false;
             }
         }
-
         return true;
     }
 
@@ -267,8 +252,8 @@ public class GlobalResearch implements IGlobalResearch
         return this.subtitle;
     }
 
-    @Nullable
     @Override
+    @Nullable
     public ResourceLocation getParent()
     {
         return this.parent;

@@ -67,9 +67,7 @@ public class RemoveFromRallyingListMessage extends AbstractServerPlayMessage
     @Override
     protected void onExecute(final IPayloadContext ctxIn, final ServerPlayer player)
     {
-        final int slot = InventoryUtils.findFirstSlotInItemHandlerWith(new InvWrapper(player.getInventory()),
-          (itemStack -> ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, banner)));
-
+        final int slot = InventoryUtils.getMatchingSlot(new InvWrapper(player.getInventory()), (itemStack -> ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, banner)));
         if (slot == -1)
         {
             MessageUtils.format(COM_MINECOLONIES_BANNER_RALLY_GUARDS_GUI_ERROR).sendTo(player);

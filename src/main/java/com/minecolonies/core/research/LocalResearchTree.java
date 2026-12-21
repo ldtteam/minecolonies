@@ -10,6 +10,7 @@ import com.minecolonies.api.research.util.ResearchState;
 import com.minecolonies.api.util.*;
 import com.minecolonies.core.colony.buildings.workerbuildings.BuildingUniversity;
 import com.minecolonies.core.event.QuestObjectiveEventHandler;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -17,6 +18,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
@@ -156,9 +158,9 @@ public class LocalResearchTree implements ILocalResearchTree
                 if (MinecoloniesAPIProxy.getInstance().getConfig().getServer().researchCreativeCompletion.get())
                 {
                     colony.getResearchManager()
-                      .getResearchTree()
-                      .getResearch(research.getBranch(), research.getId())
-                      .setProgress(IGlobalResearchTree.getInstance().getBranchData(research.getBranch()).getBaseTime(research.getDepth()));
+                        .getResearchTree()
+                        .getResearch(research.getBranch(), research.getId())
+                        .setProgress(IGlobalResearchTree.getInstance().getBranchData(research.getBranch()).getBaseTime(research.getDepth()));
                 }
                 colony.getResearchManager().markDirty();
                 SoundUtils.playSuccessSound(player, player.blockPosition());
@@ -186,34 +188,18 @@ public class LocalResearchTree implements ILocalResearchTree
             }
 
             // We know the university or player has the items, so now we can remove them safely.
-            for (final SizedIngredient cost : research.getCostList())
+            for (SizedIngredient cost : research.getCostList())
             {
-                final int required = cost.count();
-                if (required <= 0)
+                int count = cost.count();
+                if (building.hasItem(stack -> IGlobalResearch.isUniversityResearchMatch(stack, cost)))
                 {
-                    continue;
+                    count -= building.extractItem(stack -> IGlobalResearch.isUniversityResearchMatch(stack, cost), count);
+                }
+                if (count > 0)
+                {
+                    InventoryUtils.extract(new InvWrapper(player.getInventory()), stack -> IGlobalResearch.isPlayerResearchMatch(stack, cost), count);
                 }
 
-                // ItemStorage needs an ItemStack; for tag-based ingredients we just pick any representative
-                // and set the count to the total required. Predicates will enforce the actual match.
-                final ItemStack[] candidates = cost.getItems();
-                if (candidates == null || candidates.length == 0)
-                {
-                    continue;
-                }
-
-                final ItemStack representative = candidates[0].copy();
-                representative.setCount(required);
-
-                final ItemStorage itemsToTake = new ItemStorage(representative);
-
-                InventoryUtils.reduceBuildingThenPlayerInventory(
-                    building,
-                    player,
-                    itemsToTake,
-                    stack -> IGlobalResearch.isUniversityResearchMatch(stack, cost),
-                    stack -> IGlobalResearch.isPlayerResearchMatch(stack, cost)
-                );
             }
 
             MessageUtils.format(MESSAGE_RESEARCH_STARTED, MutableComponent.create(research.getName())).sendTo(player);
@@ -228,9 +214,9 @@ public class LocalResearchTree implements ILocalResearchTree
                 if (MinecoloniesAPIProxy.getInstance().getConfig().getServer().researchCreativeCompletion.get())
                 {
                     colony.getResearchManager()
-                      .getResearchTree()
-                      .getResearch(research.getBranch(), research.getId())
-                      .setProgress(IGlobalResearchTree.getInstance().getBranchData(research.getBranch()).getBaseTime(research.getDepth()));
+                        .getResearchTree()
+                        .getResearch(research.getBranch(), research.getId())
+                        .setProgress(IGlobalResearchTree.getInstance().getBranchData(research.getBranch()).getBaseTime(research.getDepth()));
                     colony.getResearchManager().markDirty();
                 }
             }
@@ -250,8 +236,8 @@ public class LocalResearchTree implements ILocalResearchTree
         if (research.getState() == ResearchState.IN_PROGRESS)
         {
             MessageUtils.format("com.minecolonies.coremod.research.stopped",
-                MutableComponent.create(IGlobalResearchTree.getInstance().getResearch(research.getBranch(), research.getId()).getName()))
-              .sendTo(player);
+                    MutableComponent.create(IGlobalResearchTree.getInstance().getResearch(research.getBranch(), research.getId()).getName()))
+                .sendTo(player);
             SoundUtils.playSuccessSound(player, player.blockPosition());
             removeResearch(research.getBranch(), research.getId());
             colony.getResearchManager().markDirty();
@@ -271,38 +257,27 @@ public class LocalResearchTree implements ILocalResearchTree
 
             if (!player.isCreative())
             {
-                final List<ItemStorage> costList = IGlobalResearchTree.getInstance().getResearchResetCosts(colony.getWorld().registryAccess());
+                final List<ItemStorage> costList = IGlobalResearchTree.getInstance().getResearchResetCosts(player.level().registryAccess());
                 final InvWrapper playerInv = new InvWrapper(player.getInventory());
                 for (final ItemStorage cost : costList)
                 {
-                    final int count = InventoryUtils.getItemCountInItemHandler(playerInv,
-                      stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, cost.getItemStack(), !cost.ignoreDamageValue(), !cost.ignoreNBT()));
+                    final int count = InventoryUtils.getItemCount(playerInv, stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, cost.getItemStack(), !cost.ignoreDamageValue(), !cost.ignoreNBT()));
                     if (count < cost.getAmount())
                     {
-                        MessageUtils.format("com.minecolonies.coremod.research.costnotavailable",
-                          MutableComponent.create(IGlobalResearchTree.getInstance().getResearch(research.getBranch(), research.getId()).getName())).sendTo(player);
+                        MessageUtils.format("com.minecolonies.coremod.research.costnotavailable", MutableComponent.create(IGlobalResearchTree.getInstance().getResearch(research.getBranch(), research.getId()).getName())).sendTo(player);
                         SoundUtils.playErrorSound(player, player.blockPosition());
                         return;
                     }
                 }
                 for (ItemStorage cost : costList)
                 {
-                    final List<Integer> slotsWithMaterial = InventoryUtils.findAllSlotsInItemHandlerWith(playerInv,
-                      stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, cost.getItemStack(), !cost.ignoreDamageValue(), !cost.ignoreNBT()));
-                    int amount = cost.getAmount();
-                    for (Integer slotNum : slotsWithMaterial)
-                    {
-                        amount = amount - playerInv.extractItem(slotNum, amount, false).getCount();
-                        if (amount <= 0)
-                        {
-                            break;
-                        }
-                    }
+                    // We already checked before if there are enough items available.
+                    InventoryUtils.extract(playerInv, stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, cost.getItemStack(), !cost.ignoreDamageValue(), !cost.ignoreNBT()), cost.getAmount());
                 }
             }
             MessageUtils.format("com.minecolonies.coremod.research.undo",
-                MutableComponent.create(IGlobalResearchTree.getInstance().getResearch(research.getBranch(), research.getId()).getName()))
-              .sendTo(player);
+                    MutableComponent.create(IGlobalResearchTree.getInstance().getResearch(research.getBranch(), research.getId()).getName()))
+                .sendTo(player);
             SoundUtils.playSuccessSound(player, player.blockPosition());
             removeResearch(research.getBranch(), research.getId());
             resetEffects(colony);
@@ -385,55 +360,55 @@ public class LocalResearchTree implements ILocalResearchTree
         isComplete.clear();
         maxLevelResearchCompleted.clear();
         NBTUtils.streamCompound(compound.getList(TAG_RESEARCH_TREE, Tag.TAG_COMPOUND))
-          .map(researchCompound -> (ILocalResearch) StandardFactoryController.getInstance().deserializeTag(provider, researchCompound))
-          .forEach(research -> {
-              /// region Updated ID helper.
-              if (!MinecoloniesAPIProxy.getInstance().getGlobalResearchTree().hasResearch(research.getBranch(), research.getId()))
-              {
-                  if (research.getBranch().getNamespace().contains("minecraft"))
-                  {
-                      final ResearchState currentState = research.getState();
-                      final int progress = research.getProgress();
-                      research = new LocalResearch(new ResourceLocation(com.minecolonies.api.util.constant.Constants.MOD_ID, research.getId().getPath()),
-                        new ResourceLocation(com.minecolonies.api.util.constant.Constants.MOD_ID, research.getBranch().getPath()), research.getDepth());
-                      research.setState(currentState);
-                      research.setProgress(progress);
-                  }
-                  else
-                  {
-                      if (MinecoloniesAPIProxy.getInstance().getConfig().getServer().researchDebugLog.get())
-                      {
-                          Log.getLogger().warn("Research " + research.getId() + " was in colony save file, but was not in CompatMap.");
-                      }
-                  }
-              }
-              /// endregion
+            .map(researchCompound -> (ILocalResearch) StandardFactoryController.getInstance().deserializeTag(provider, researchCompound))
+            .forEach(research -> {
+                /// region Updated ID helper.
+                if (!MinecoloniesAPIProxy.getInstance().getGlobalResearchTree().hasResearch(research.getBranch(), research.getId()))
+                {
+                    if (research.getBranch().getNamespace().contains("minecraft"))
+                    {
+                        final ResearchState currentState = research.getState();
+                        final int progress = research.getProgress();
+                        research = new LocalResearch(new ResourceLocation(com.minecolonies.api.util.constant.Constants.MOD_ID, research.getId().getPath()),
+                            new ResourceLocation(com.minecolonies.api.util.constant.Constants.MOD_ID, research.getBranch().getPath()), research.getDepth());
+                        research.setState(currentState);
+                        research.setProgress(progress);
+                    }
+                    else
+                    {
+                        if (MinecoloniesAPIProxy.getInstance().getConfig().getServer().researchDebugLog.get())
+                        {
+                            Log.getLogger().warn("Research " + research.getId() + " was in colony save file, but was not in CompatMap.");
+                        }
+                    }
+                }
+                /// endregion
 
-              if (research.getState() == ResearchState.FINISHED)
-              {
-                  // Even after correction, we do still need to check for presence; it's possible for someone to have old save data and remove the research,
-                  // or to have a different research that was in a now-removed data pack.  But those will get just thrown away.
-                  if (MinecoloniesAPIProxy.getInstance().getGlobalResearchTree().hasResearch(research.getBranch(), research.getId()))
-                  {
-                      for (final IResearchEffect effect : MinecoloniesAPIProxy.getInstance()
-                        .getGlobalResearchTree()
-                        .getResearch(research.getBranch(), research.getId())
-                        .getEffects())
-                      {
-                          effects.applyEffect(effect);
-                      }
-                  }
-                  else
-                  {
-                      if (MinecoloniesAPIProxy.getInstance().getConfig().getServer().researchDebugLog.get())
-                      {
-                          Log.getLogger()
-                            .warn("Research " + research.getId() + " was in colony save file, but not found as valid current research.  Progress on this research may be reset.");
-                      }
-                  }
-              }
-              addResearch(research.getBranch(), research);
-          });
+                if (research.getState() == ResearchState.FINISHED)
+                {
+                    // Even after correction, we do still need to check for presence; it's possible for someone to have old save data and remove the research,
+                    // or to have a different research that was in a now-removed data pack.  But those will get just thrown away.
+                    if (MinecoloniesAPIProxy.getInstance().getGlobalResearchTree().hasResearch(research.getBranch(), research.getId()))
+                    {
+                        for (final IResearchEffect effect : MinecoloniesAPIProxy.getInstance()
+                            .getGlobalResearchTree()
+                            .getResearch(research.getBranch(), research.getId())
+                            .getEffects())
+                        {
+                            effects.applyEffect(effect);
+                        }
+                    }
+                    else
+                    {
+                        if (MinecoloniesAPIProxy.getInstance().getConfig().getServer().researchDebugLog.get())
+                        {
+                            Log.getLogger()
+                                .warn("Research " + research.getId() + " was in colony save file, but not found as valid current research.  Progress on this research may be reset.");
+                        }
+                    }
+                }
+                addResearch(research.getBranch(), research);
+            });
     }
 
     @Override

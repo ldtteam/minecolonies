@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
@@ -91,32 +92,43 @@ public class TransferItemsRequestMessage extends AbstractBuildingServerMessage<I
         Map<ItemStorage, ItemStorage> previousContent = null;
         if (MineColonies.getConfig().getServer().debugInventories.get())
         {
-            previousContent = InventoryUtils.getAllItemsForProviders(building.getTileEntity(), new InvWrapper(player.getInventory()));
+            previousContent = InvDebugUtil.getAllItemsForProviders(building.getItemHandlerCap(), new PlayerMainInvWrapper(player.getInventory()));
         }
 
-        final int toMove;
-        final int leftOver;
+        int movedItems = 0;
+        int leftOver = 0;
         if (isCreative)
         {
-            toMove = this.quantity;
-            leftOver = InventoryUtils.transferItemStackToBuilding(building, itemStack, this.quantity);
+            for (int i = 0; i < Math.ceil((double) this.quantity /itemStack.getMaxStackSize()); i++)
+            {
+                final int size = Math.min(this.quantity - movedItems, itemStack.getMaxStackSize());
+                final ItemStack stack = itemStack.copyWithCount(size);
+                final ItemStack leftOverStack = building.insert(stack);
+                if (!ItemStackUtils.isEmpty(leftOverStack))
+                {
+                    leftOver = leftOverStack.getCount();
+                    movedItems += size - leftOver;
+                    break;
+                }
+                movedItems += size;
+            }
         }
         else
         {
-            toMove = Math.min(this.quantity, InventoryUtils.getItemCountInItemHandler(new InvWrapper(player.getInventory()), stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, itemStack, true, true)));
+            final int toMove = Math.min(this.quantity, InventoryUtils.getItemCount(new PlayerMainInvWrapper(player.getInventory()), stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(stack, itemStack, true, true)));
             if (toMove == 0)
             {
                 return;
             }
-            leftOver = InventoryUtils.transferItemStackFromItemHandlerToBuilding(new InvWrapper(player.getInventory()), building, itemStack, toMove);
+            movedItems = building.insertFrom(new PlayerMainInvWrapper(player.getInventory()), itemStack, toMove);
+            leftOver = toMove - movedItems;
         }
         if (leftOver > 0)
         {
             MessageUtils.format(Component.translatable("entity.builder.inventoryfull", itemStack.getDisplayName()).withStyle(ChatFormatting.RED)).sendTo(player);
         }
-        final boolean success = leftOver < toMove;
 
-        if (success)
+        if (movedItems > 0)
         {
             building.getTileEntity().setChanged();
             if (attemptResolve)
@@ -127,7 +139,7 @@ public class TransferItemsRequestMessage extends AbstractBuildingServerMessage<I
        
         if (!isCreative && previousContent != null && MineColonies.getConfig().getServer().debugInventories.get())
         {
-            InventoryUtils.doStorageSetsMatch(previousContent, InventoryUtils.getAllItemsForProviders(building.getTileEntity(), new InvWrapper(player.getInventory())), true);
+            InvDebugUtil.doStorageSetsMatch(previousContent, InvDebugUtil.getAllItemsForProviders(building.getItemHandlerCap(), new PlayerMainInvWrapper(player.getInventory())), true);
         }
     }
 }

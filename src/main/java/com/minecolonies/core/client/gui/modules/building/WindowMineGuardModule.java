@@ -12,6 +12,7 @@ import com.minecolonies.core.colony.buildings.AbstractBuildingGuards;
 import com.minecolonies.core.colony.buildings.modules.settings.GuardTaskSetting;
 import com.minecolonies.core.colony.buildings.moduleviews.MinerGuardAssignModuleView;
 import com.minecolonies.core.colony.buildings.moduleviews.SettingsModuleView;
+import com.minecolonies.core.colony.buildings.workerbuildings.BuildingMiner;
 import com.minecolonies.core.network.messages.server.colony.building.guard.GuardSetMinePosMessage;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -54,11 +55,11 @@ public class WindowMineGuardModule  extends AbstractModuleWindow<MinerGuardAssig
         if (guard != null)
         {
             final AbstractBuildingGuards.View guardbuilding = (AbstractBuildingGuards.View) buildingView.getColony().getClientBuildingManager().getBuilding(guard.getWorkBuilding());
+
             if (guardbuilding.getMinePos() == null)
             {
-                if (assignedGuards < getMaxGuards())
+                if (assignedGuards < BuildingMiner.getMaxGuards(buildingView))
                 {
-                    new GuardSetMinePosMessage(guardbuilding, buildingView.getPosition()).sendToServer();
                     button.setText(Component.translatableEscape("com.minecolonies.coremod.gui.hiring.buttonunassign"));
                     guardbuilding.setMinePos(buildingView.getPosition());
                     assignedGuards++;
@@ -66,11 +67,12 @@ public class WindowMineGuardModule  extends AbstractModuleWindow<MinerGuardAssig
             }
             else if (guardbuilding.getMinePos().equals(buildingView.getPosition()))
             {
-                new GuardSetMinePosMessage(guardbuilding).sendToServer();
                 button.setText(Component.translatableEscape("com.minecolonies.coremod.gui.hiring.buttonassign"));
                 guardbuilding.setMinePos(null);
                 assignedGuards--;
             }
+            new GuardSetMinePosMessage(buildingView, buildingView.getPosition(), guardbuilding.getMinePos() == null).sendToServer();
+
         }
         pullGuardsFromHut();
     }
@@ -111,30 +113,6 @@ public class WindowMineGuardModule  extends AbstractModuleWindow<MinerGuardAssig
         }
     }
 
-    /**
-     * Get the maximum of allowed guards for the mine
-     * 1 guard for mine level 1 and 2
-     * 2 guards for mine level 3 and 4
-     * 3 guards for mine level 5
-     * @return maximum number of guards
-     */
-    public int getMaxGuards()
-    {
-        switch (buildingView.getBuildingLevel())
-        {
-            case 1:
-            case 2:
-                return 1;
-            case 3:
-            case 4:
-                return 2;
-            case 5:
-                return 3;
-            default:
-                return 0;
-        }
-    }
-
     @Override
     public void onOpened()
     {
@@ -161,7 +139,7 @@ public class WindowMineGuardModule  extends AbstractModuleWindow<MinerGuardAssig
                         if (guardbuilding.getMinePos() == null)
                         {
                             button.setText(Component.translatableEscape("com.minecolonies.coremod.gui.hiring.buttonassign"));
-                            if (assignedGuards >= getMaxGuards())
+                            if (assignedGuards >= BuildingMiner.getMaxGuards(building))
                             {
                                 button.setEnabled(false);
                             }

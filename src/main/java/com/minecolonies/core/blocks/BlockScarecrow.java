@@ -101,8 +101,8 @@ public class BlockScarecrow extends AbstractBlockMinecoloniesDefault<BlockScarec
         if (player.getItemInHand(hand).is(Items.LANTERN) && !state.getValue(LANTERN))
         {
             worldIn.setBlock(pos, state.setValue(LANTERN, true), 3);
-            worldIn.playSound(player, pos, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
-            InventoryUtils.reduceStackInItemHandler(new InvWrapper(player.getInventory()), player.getItemInHand(hand));
+            worldIn.playSound(player, pos, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
+            InventoryUtils.extract(new InvWrapper(player.getInventory()), player.getItemInHand(hand), 1);
             return ItemInteractionResult.CONSUME_PARTIAL;
         }
 

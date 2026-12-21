@@ -55,8 +55,7 @@ public class ToggleBannerRallyGuardsMessage extends AbstractServerPlayMessage
     @Override
     protected void onExecute(final IPayloadContext ctxIn, final ServerPlayer player)
     {
-        final int slot = InventoryUtils.findFirstSlotInItemHandlerWith(new InvWrapper(player.getInventory()),
-          (itemStack -> ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, banner)));
+        final int slot = InventoryUtils.getMatchingSlot(new InvWrapper(player.getInventory()), (itemStack -> ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, banner)));
 
         if (slot == -1)
         {

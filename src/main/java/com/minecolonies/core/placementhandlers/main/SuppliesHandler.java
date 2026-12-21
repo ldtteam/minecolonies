@@ -99,7 +99,7 @@ public class SuppliesHandler implements ISurvivalBlueprintHandler
             searchPredicate = searchPredicate.and(stack -> SupplyData.readFromItemStack(stack).instantPlacement());
         }
 
-        final int slot = InventoryUtils.findFirstSlotInItemHandlerNotEmptyWith(new InvWrapper(player.getInventory()), searchPredicate);
+        final int slot = InventoryUtils.getMatchingSlot(new InvWrapper(player.getInventory()), searchPredicate);
 
         if (slot != -1 && !ItemStackUtils.isEmpty(player.getInventory().removeItemNoUpdate(slot)))
         {
