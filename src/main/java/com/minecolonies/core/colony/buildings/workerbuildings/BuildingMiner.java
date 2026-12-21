@@ -3,7 +3,10 @@ package com.minecolonies.core.colony.buildings.workerbuildings;
 import com.google.common.collect.ImmutableList;
 import com.ldtteam.structurize.api.RotationMirror;
 import com.minecolonies.api.colony.IColony;
+import com.minecolonies.api.colony.buildings.IBuilding;
+import com.minecolonies.api.colony.buildings.ICommonBuilding;
 import com.minecolonies.api.colony.buildings.modules.settings.ISettingKey;
+import com.minecolonies.api.colony.buildings.views.IBuildingView;
 import com.minecolonies.api.colony.jobs.ModJobs;
 import com.minecolonies.api.equipment.ModEquipmentTypes;
 import com.minecolonies.api.util.BlockPosUtil;
@@ -102,6 +105,22 @@ public class BuildingMiner extends AbstractBuildingStructureBuilder
         keepX.put(itemStack -> ItemStackUtils.hasEquipmentLevel(itemStack, ModEquipmentTypes.shears.get(), TOOL_LEVEL_WOOD_OR_GOLD, getMaxEquipmentLevel()), new Tuple<>(1, true));
 
         keepX.put(itemStack -> ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, new ItemStack(getSetting(FILL_BLOCK).getValue())), new Tuple<>(STACKSIZE, true));
+    }
+
+    /**
+     * Get max guards for a miner building.
+     * @param building the building to calc it for.
+     * @return the count.
+     */
+    public static int getMaxGuards(final ICommonBuilding building)
+    {
+        return switch (building.getBuildingLevel())
+        {
+            case 1, 2 -> 1;
+            case 3, 4 -> 2;
+            case 5 -> 3;
+            default -> 0;
+        };
     }
 
     /**

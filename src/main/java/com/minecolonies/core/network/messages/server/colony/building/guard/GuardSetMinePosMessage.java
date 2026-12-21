@@ -62,9 +62,29 @@ public class GuardSetMinePosMessage extends AbstractBuildingServerMessage<Buildi
     protected void onExecute(final IPayloadContext ctxIn, final ServerPlayer player, final IColony colony, final BuildingMiner miner)
     {
         final IBuilding building = miner.getColony().getServerBuildingManager().getBuilding(guardPos);
+
+        int assignedGuards = 0;
+        for (IBuilding otherGuards : miner.getColony().getServerBuildingManager().getBuildings().values())
+        {
+            if (otherGuards instanceof AbstractBuildingGuards guardBuilding && guardBuilding.getMinePos().equals(miner.getID()))
+            {
+                assignedGuards++;
+            }
+        }
+
         if (building instanceof AbstractBuildingGuards guardBuilding)
         {
-            guardBuilding.setMinePos(add ? miner.getPosition() : null);
+            if (add)
+            {
+                if (assignedGuards < BuildingMiner.getMaxGuards(miner))
+                {
+                    guardBuilding.setMinePos(miner.getPosition());
+                }
+            }
+            else
+            {
+                guardBuilding.setMinePos(null);
+            }
         }
     }
 }
