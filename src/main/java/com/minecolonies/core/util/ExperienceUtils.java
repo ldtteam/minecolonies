@@ -61,7 +61,29 @@ public final class ExperienceUtils
 
     /**
      * Calculates the xp needed for the next level.
+     * 1-2: 6xp
+     * 2-3: 11xp
+     * 3-4: 16xp
+     * 5-6: 26xp
+     * 9-10: 49xp
+     * 15-16: 92xp
+     * 20-21: 141xp
+     * 30-31: 286xp
+     * 40-41: 521xp
+     * 50-51: 876xp
+     * 60-61: 1381xp
+     * 70-71: 2066xp
+     * 80-81: 2961xp
+     * 90-91: 4096xp
      *
+     * (Minecraft player xp levels:)
+     * 0-15: 315xp
+     * 0-20: 550xp
+     * 0-30: 1395xp
+     * 15-16: 37xp
+     * 20-21: 62xp
+     * 30-31: 112xp
+     * 40-41: 202xp
      * @param currentLevel the currentLevel of the citizen
      * @return the xp in int
      */
