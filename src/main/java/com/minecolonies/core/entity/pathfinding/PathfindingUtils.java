@@ -101,7 +101,7 @@ public class PathfindingUtils
         }
 
         final BlockState belowState = level.getBlockState(below);
-        if (entity.onGround() && SurfaceType.getSurfaceType(level, belowState, below) != SurfaceType.WALKABLE)
+        if (entity.onGround() && DangerSurfaceType.getDangerSurfaceType(level, belowState, below) != DangerSurfaceType.WALKABLE)
         {
             int minX = Mth.floor(entity.getBoundingBox().minX);
             int minZ = Mth.floor(entity.getBoundingBox().minZ);
@@ -115,7 +115,7 @@ public class PathfindingUtils
                     final BlockPos toCheck = new BlockPos(x, below.getY(), z);
                     // Only check other positions than the current
                     if ((x != pos.getX() || z != pos.getZ())
-                        && SurfaceType.getSurfaceType(level, level.getBlockState(toCheck), toCheck) == SurfaceType.WALKABLE
+                        && DangerSurfaceType.getDangerSurfaceType(level, level.getBlockState(toCheck), toCheck) == DangerSurfaceType.WALKABLE
                         && Math.abs(ShapeUtil.max(level.getBlockState(toCheck).getCollisionShape(level, toCheck), Direction.Axis.Y) + toCheck.getY() - entity.getY()) < 0.1)
                     {
                         pos.setX(x);
@@ -322,39 +322,22 @@ public class PathfindingUtils
     }
 
     /**
-     * Check if the block at this position is lava.
-     *
-     * @param pos         the pos in the world.
-     * @param pState      existing blockstate or null
-     * @param pFluidState existing fluidstate or null
-     * @return true if so.
+     * Check if this block state's fluid is lava.
+     * @param state
+     * @return
      */
-    public static boolean isLava(@NotNull final BlockGetter world, final BlockPos pos, @Nullable BlockState pState, @Nullable FluidState pFluidState)
+    public static boolean isLava(final BlockState state)
     {
-        BlockState state = pState;
-        if (state == null)
-        {
-            state = world.getBlockState(pos);
-        }
+        final Fluid fluid = state.getFluidState().getType();
 
-        if (state.getBlock() == Blocks.LAVA)
+        if (state.getBlock() == Blocks.LAVA
+            || fluid == Fluids.LAVA
+            || fluid == Fluids.FLOWING_LAVA) 
         {
             return true;
         }
 
-        FluidState fluidState = pFluidState;
-        if (fluidState == null)
-        {
-            fluidState = world.getFluidState(pos);
-        }
-
-        if (fluidState == empty || fluidState.isEmpty())
-        {
-            return false;
-        }
-
-        final Fluid fluid = fluidState.getType();
-        return fluid == Fluids.LAVA || fluid == Fluids.FLOWING_LAVA;
+        return false;
     }
 
     /**
@@ -454,7 +437,8 @@ public class PathfindingUtils
             block instanceof MagmaBlock ||
             block instanceof SweetBerryBushBlock ||
             block instanceof PowderSnowBlock ||
-            block == Blocks.LAVA_CAULDRON;
+            block == Blocks.LAVA_CAULDRON ||
+            PathfindingUtils.isLava(blockState);
     }
 
     /**
