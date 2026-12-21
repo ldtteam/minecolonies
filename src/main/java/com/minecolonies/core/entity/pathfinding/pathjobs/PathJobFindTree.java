@@ -8,8 +8,8 @@ import com.minecolonies.api.crafting.ItemStorage;
 import com.minecolonies.api.items.ModTags;
 import com.minecolonies.api.util.BlockPosUtil;
 import com.minecolonies.core.entity.ai.workers.util.Tree;
+import com.minecolonies.core.entity.pathfinding.DangerSurfaceType;
 import com.minecolonies.core.entity.pathfinding.MNode;
-import com.minecolonies.core.entity.pathfinding.SurfaceType;
 import com.minecolonies.core.entity.pathfinding.pathresults.TreePathResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
@@ -156,8 +156,8 @@ public class PathJobFindTree extends AbstractPathJob implements ISearchPathJob
         }
 
         return n.parent != null && isNearTree(n)
-                 && SurfaceType.getSurfaceType(world, cachedBlockLookup.getBlockState(n.x, n.y - 1, n.z), tempWorldPos.set(n.x, n.y - 1, n.z), getPathingOptions())
-                      == SurfaceType.WALKABLE;
+                 && DangerSurfaceType.getDangerSurfaceType(world, cachedBlockLookup.getBlockState(n.x, n.y - 1, n.z), tempWorldPos.set(n.x, n.y - 1, n.z), getPathingOptions())
+                      == DangerSurfaceType.WALKABLE;
     }
 
     private boolean isNearTree(@NotNull final MNode n)
