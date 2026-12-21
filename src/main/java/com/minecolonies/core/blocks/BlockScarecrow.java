@@ -101,9 +101,9 @@ public class BlockScarecrow extends AbstractBlockMinecoloniesDefault<BlockScarec
         if (player.getItemInHand(hand).is(Items.LANTERN) && !state.getValue(LANTERN))
         {
             worldIn.setBlock(pos, state.setValue(LANTERN, true), 3);
-            worldIn.playSound(player, pos, Blocks.LANTERN.defaultBlockState().getSoundType(worldIn, pos, player).getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+            worldIn.playSound(player, pos, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
             InventoryUtils.extract(new InvWrapper(player.getInventory()), player.getItemInHand(hand), 1);
-            return ItemInteractionResult.CONSUME;
+            return ItemInteractionResult.CONSUME_PARTIAL;
         }
 
         // If the world is client, open the inventory of the field.

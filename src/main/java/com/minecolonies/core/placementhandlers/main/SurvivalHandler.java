@@ -179,7 +179,6 @@ public class SurvivalHandler implements ISurvivalBlueprintHandler
                 {
                     Log.getLogger().error("Error during EntityPlaceEvent", e);
                 }
-                InventoryUtils.extract(new InvWrapper(player.getInventory()), inventoryStack, 1);
 
                 if (tempColony == null)
                 {
