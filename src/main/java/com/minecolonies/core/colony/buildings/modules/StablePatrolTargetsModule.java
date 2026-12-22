@@ -121,8 +121,6 @@ public class StablePatrolTargetsModule extends AbstractBuildingModule implements
     @Override
     public void serializeToView(@NotNull final FriendlyByteBuf buf)
     {
-        validateTargets();
-
         buf.writeVarInt(getTargetCapacity());
         buf.writeVarInt(patrolTargets.size());
 

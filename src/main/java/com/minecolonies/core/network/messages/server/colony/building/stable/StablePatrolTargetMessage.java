@@ -97,6 +97,7 @@ public class StablePatrolTargetMessage extends AbstractBuildingServerMessage<Bui
 
         if (!changed)
         {
+            // The client updates its selection optimistically. Resync the authoritative targets if the server rejects the request.
             building.markDirty();
         }
     }

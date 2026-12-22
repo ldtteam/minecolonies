@@ -8,6 +8,7 @@ import com.minecolonies.api.entity.ai.statemachine.AITarget;
 import com.minecolonies.api.entity.ai.statemachine.states.IAIState;
 import com.minecolonies.api.entity.ai.workers.util.GuardGear;
 import com.minecolonies.api.equipment.ModEquipmentTypes;
+import com.minecolonies.api.util.BlockPosUtil;
 import com.minecolonies.api.util.WorldUtil;
 import com.minecolonies.api.util.constant.SchematicTagConstants;
 import com.minecolonies.core.colony.buildings.AbstractBuildingGuards;
@@ -19,6 +20,9 @@ import com.minecolonies.core.entity.citizen.EntityCitizen;
 import com.minecolonies.core.entity.other.SittingEntity;
 import com.minecolonies.core.entity.other.cavalry.CavalryHorseEntity;
 import com.minecolonies.core.entity.pathfinding.navigation.EntityNavigationUtils;
+import com.minecolonies.core.entity.pathfinding.navigation.MinecoloniesAdvancedPathNavigate;
+import com.minecolonies.core.entity.pathfinding.pathjobs.PathJobMoveToLocation;
+import com.minecolonies.core.entity.pathfinding.pathresults.PathResult;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -64,6 +68,11 @@ public class EntityAICavalry extends AbstractEntityAIGuard<JobCavalry, AbstractB
      * Time after a completed patrol during which the cavalry unit remains dismounted.
      */
     private static final int REMOUNT_COOLDOWN_TICKS = 400;
+
+    /**
+     * Distance in blocks from which cavalry can use a bed or seat.
+     */
+    private static final int SLEEP_REACH_DISTANCE = 1;
 
     /**
      * Horizontal search radius used when looking for an available cavalry horse.
@@ -190,10 +199,11 @@ public class EntityAICavalry extends AbstractEntityAIGuard<JobCavalry, AbstractB
     }
 
     /**
-     * Sleep activity. Cavalry finds an acceptable place to nap, then travels there for a snooze.
+     * Travel to an available bed or seat and rest there. Abandon the nap if navigation or sleep initiation fails.
      *
-     * @return the next state to go into
+     * @return the next guard state after advancing or interrupting the nap.
      */
+    @Override
     protected IAIState sleep()
     {
         if (isSleepInterrupted())
@@ -221,9 +231,21 @@ public class EntityAICavalry extends AbstractEntityAIGuard<JobCavalry, AbstractB
             return GUARD_SLEEP;
         }
 
-        if (!EntityNavigationUtils.walkToPos(worker, sleepLocation, 1, true))
+        if (BlockPosUtil.dist(worker.blockPosition(), sleepLocation) > SLEEP_REACH_DISTANCE)
         {
-            return GUARD_SLEEP;
+            // Check before walkToPos can replace the failed path with a retry.
+            final MinecoloniesAdvancedPathNavigate navigation = (MinecoloniesAdvancedPathNavigate) worker.getNavigation();
+            final PathResult<?> result = navigation.getPathResult();
+            if (result != null && PathJobMoveToLocation.isJobFor(result.getJob(), sleepLocation)
+                  && (result.failedToReachDestination() || navigation.isStuck()))
+            {
+                return abandonSleepAttempt();
+            }
+
+            if (!EntityNavigationUtils.walkToPos(worker, sleepLocation, SLEEP_REACH_DISTANCE, true))
+            {
+                return GUARD_SLEEP;
+            }
         }
 
         reachedSleepLocation = true;
@@ -231,12 +253,23 @@ public class EntityAICavalry extends AbstractEntityAIGuard<JobCavalry, AbstractB
 
         if (!hasStartedSleeping())
         {
-            sleepLocation = null;
-            reachedSleepLocation = false;
-            return GUARD_SLEEP;
+            return abandonSleepAttempt();
         }
 
         return super.sleep();
+    }
+
+    /**
+     * Cancel an unsuccessful nap without applying the wake-up effects of a completed sleep.
+     *
+     * @return the idle combat state.
+     */
+    private IAIState abandonSleepAttempt()
+    {
+        worker.getNavigation().stop();
+        sleepLocation = null;
+        reachedSleepLocation = false;
+        return CombatAIStates.NO_TARGET;
     }
 
     /**

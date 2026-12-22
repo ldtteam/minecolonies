@@ -33,6 +33,8 @@ import static com.minecolonies.core.entity.ai.workers.crafting.EntityAIWorkSmelt
 import static com.minecolonies.core.entity.ai.workers.production.EntityAIWorkLumberjack.SAPLINGS_LIST;
 import static com.minecolonies.core.entity.ai.workers.production.agriculture.EntityAIWorkComposter.COMPOSTABLE_LIST;
 
+import java.util.List;
+
 public class BuildingModules
 {
     /**
@@ -202,7 +204,7 @@ public class BuildingModules
         .with(AbstractBuildingGuards.GUARD_TASK, new GuardTaskSetting(GuardTaskSetting.PATROL, GuardTaskSetting.FOLLOW))
         .with(AbstractBuildingGuards.RETREAT, new BoolSetting(true))
         .with(AbstractBuildingGuards.HIRE_TRAINEE, new BoolSetting(true))
-        .with(AbstractBuildingGuards.PATROL_MODE, new StablePatrolModeSetting())
+        .with(AbstractBuildingGuards.PATROL_MODE, new GuardPatrolModeSetting(List.of(GuardPatrolModeSetting.AUTO), 0))
         .with(BuildingStable.PATROL_INTERVAL, new IntSetting(6))
         .with(AbstractBuildingGuards.FOLLOW_MODE, new GuardFollowModeSetting()), () -> SettingsModuleView::new);
 
