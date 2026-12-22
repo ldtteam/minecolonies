@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Check if we can walk on a surface, drop into, or neither.
  */
-public enum DangerSurfaceType
+public enum SurfaceType
 {
     WALKABLE,
     DROPABLE,
@@ -36,7 +36,7 @@ public enum DangerSurfaceType
      * @return true if the block at that location can be walked on.
      */
     @NotNull
-    public static DangerSurfaceType getDangerSurfaceType(final BlockGetter world, final BlockState blockState, final BlockPos pos)
+    public static SurfaceType getDangerSurfaceType(final BlockGetter world, final BlockState blockState, final BlockPos pos)
     {
         return getDangerSurfaceType(world, blockState, pos, null);
     }
@@ -52,13 +52,13 @@ public enum DangerSurfaceType
      * @return an immediate surface type, or null when normal evaluation should continue
      */
     @Nullable
-    private static DangerSurfaceType pathAwareSurface(final BlockGetter world, final BlockState blockState, final BlockPos pos, @Nullable final PathingOptions pathingOptions, final boolean dropIfEmpty)
+    private static SurfaceType pathAwareSurface(final BlockGetter world, final BlockState blockState, final BlockPos pos, @Nullable final PathingOptions pathingOptions, final boolean dropIfEmpty)
     {
         if (pathingOptions == null)
         {
             if (PathfindingUtils.isDangerous(blockState))
             {
-                return DangerSurfaceType.NOT_PASSABLE;
+                return SurfaceType.NOT_PASSABLE;
             }
 
             return null;
@@ -66,13 +66,13 @@ public enum DangerSurfaceType
 
         if (pathingOptions.isDangerousToPath(blockState))
         {
-            return DangerSurfaceType.NOT_PASSABLE;
+            return SurfaceType.NOT_PASSABLE;
         }
 
         // If lava isn't dangerous, we can walk on it...
         if (PathfindingUtils.isLava(blockState))
         {
-            return DangerSurfaceType.WALKABLE;
+            return SurfaceType.WALKABLE;
         }
 
         // Normally dangerous, but potentially allowable due to pathing options.
@@ -80,10 +80,10 @@ public enum DangerSurfaceType
         {
             if (dropIfEmpty && ShapeUtil.isEmpty(blockState.getCollisionShape(world, pos)))
             {
-                return DangerSurfaceType.DROPABLE;
+                return SurfaceType.DROPABLE;
             }
                 
-            return DangerSurfaceType.WALKABLE;
+            return SurfaceType.WALKABLE;
         }
 
         return null;
@@ -98,10 +98,10 @@ public enum DangerSurfaceType
      * @return true if the block at that location can be walked on.
      */
     @NotNull
-    public static DangerSurfaceType getDangerSurfaceType(final BlockGetter world, final BlockState blockState, final BlockPos pos, @Nullable final PathingOptions pathingOptions)
+    public static SurfaceType getDangerSurfaceType(final BlockGetter world, final BlockState blockState, final BlockPos pos, @Nullable final PathingOptions pathingOptions)
     {
         final Block block = blockState.getBlock();
-        DangerSurfaceType surfaceType = pathAwareSurface(world, blockState, pos, pathingOptions, true);
+        SurfaceType surfaceType = pathAwareSurface(world, blockState, pos, pathingOptions, true);
 
         if (surfaceType != null)
         {
@@ -114,12 +114,12 @@ public enum DangerSurfaceType
               || block instanceof BambooStalkBlock
               || block instanceof BambooSaplingBlock)
         {
-            return DangerSurfaceType.NOT_PASSABLE;
+            return SurfaceType.NOT_PASSABLE;
         }
 
         if (block instanceof FenceGateBlock || block instanceof DoorBlock)
         {
-            return DangerSurfaceType.DROPABLE;
+            return SurfaceType.DROPABLE;
         }
 
         final VoxelShape shape = blockState.getCollisionShape(world, pos);
@@ -138,23 +138,23 @@ public enum DangerSurfaceType
 
         if ((block instanceof PanelBlock || block instanceof TrapdoorBlock) && !blockState.getValue(TrapdoorBlock.OPEN))
         {
-            return DangerSurfaceType.WALKABLE;
+            return SurfaceType.WALKABLE;
         }
 
         if (maxShapeY > 1.0)
         {
-            return DangerSurfaceType.NOT_PASSABLE;
+            return SurfaceType.NOT_PASSABLE;
         }
 
         final FluidState fluid = world.getFluidState(pos);
         if (PathfindingUtils.isWater(world, pos, blockState, fluid))
         {
-            return DangerSurfaceType.WALKABLE;
+            return SurfaceType.WALKABLE;
         }
 
         if (block instanceof AbstractBlockMinecoloniesConstructionTape || block instanceof SignBlock || block instanceof VineBlock)
         {
-            return DangerSurfaceType.DROPABLE;
+            return SurfaceType.DROPABLE;
         }
 
         if ((blockState.getBlock().hasCollision && ShapeUtil.max(shape, Direction.Axis.X) - ShapeUtil.min(shape, Direction.Axis.X) >= 0.85
@@ -164,9 +164,9 @@ public enum DangerSurfaceType
               || block instanceof CarpetBlock
               || block instanceof WaterlilyBlock)
         {
-            return DangerSurfaceType.WALKABLE;
+            return SurfaceType.WALKABLE;
         }
 
-        return DangerSurfaceType.DROPABLE;
+        return SurfaceType.DROPABLE;
     }
 }

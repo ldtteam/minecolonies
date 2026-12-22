@@ -100,7 +100,7 @@ public class PathfindingUtils
         }
 
         final BlockState belowState = level.getBlockState(below);
-        if (entity.onGround() && DangerSurfaceType.getDangerSurfaceType(level, belowState, below) != DangerSurfaceType.WALKABLE)
+        if (entity.onGround() && SurfaceType.getDangerSurfaceType(level, belowState, below) != SurfaceType.WALKABLE)
         {
             int minX = Mth.floor(entity.getBoundingBox().minX);
             int minZ = Mth.floor(entity.getBoundingBox().minZ);
@@ -114,7 +114,7 @@ public class PathfindingUtils
                     final BlockPos toCheck = new BlockPos(x, below.getY(), z);
                     // Only check other positions than the current
                     if ((x != pos.getX() || z != pos.getZ())
-                        && DangerSurfaceType.getDangerSurfaceType(level, level.getBlockState(toCheck), toCheck) == DangerSurfaceType.WALKABLE
+                        && SurfaceType.getDangerSurfaceType(level, level.getBlockState(toCheck), toCheck) == SurfaceType.WALKABLE
                         && Math.abs(ShapeUtil.max(level.getBlockState(toCheck).getCollisionShape(level, toCheck), Direction.Axis.Y) + toCheck.getY() - entity.getY()) < 0.1)
                     {
                         pos.setX(x);
