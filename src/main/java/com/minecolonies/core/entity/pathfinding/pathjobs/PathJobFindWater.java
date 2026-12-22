@@ -2,14 +2,13 @@ package com.minecolonies.core.entity.pathfinding.pathjobs;
 
 import com.ldtteam.structurize.util.BlockUtils;
 import com.minecolonies.api.util.BlockPosUtil;
-import com.minecolonies.api.util.Log;
 import com.minecolonies.api.util.Pond;
 import com.minecolonies.api.util.Pond.PondState;
 import com.minecolonies.api.util.Tuple;
-import com.minecolonies.core.entity.pathfinding.DangerSurfaceType;
 import com.minecolonies.core.entity.pathfinding.MNode;
 import com.minecolonies.core.entity.pathfinding.PathfindingUtils;
 import com.minecolonies.core.entity.pathfinding.PathingOptions;
+import com.minecolonies.core.entity.pathfinding.SurfaceType;
 import com.minecolonies.core.entity.pathfinding.pathresults.PathResult;
 import com.minecolonies.core.entity.pathfinding.pathresults.WaterPathResult;
 import net.minecraft.core.BlockPos;
@@ -183,8 +182,8 @@ public class PathJobFindWater extends AbstractPathJob implements ISearchPathJob
         {
             return !n.isSwimming()
                 && BlockPosUtil.distManhattan(start, n.x, n.y, n.z) < distance
-                && DangerSurfaceType.getDangerSurfaceType(world, cachedBlockLookup.getBlockState(n.x, n.y - 1, n.z), tempWorldPos.set(n.x, n.y - 1, n.z), getPathingOptions())
-                == DangerSurfaceType.WALKABLE && BlockUtils.isAnySolid(cachedBlockLookup.getBlockState(n.x, n.y - 1, n.z))
+                && SurfaceType.getDangerSurfaceType(world, cachedBlockLookup.getBlockState(n.x, n.y - 1, n.z), tempWorldPos.set(n.x, n.y - 1, n.z), getPathingOptions())
+                == SurfaceType.WALKABLE && BlockUtils.isAnySolid(cachedBlockLookup.getBlockState(n.x, n.y - 1, n.z))
                 && canSeeTargetFromPos(n);
         }
 

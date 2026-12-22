@@ -1299,13 +1299,13 @@ public abstract class AbstractPathJob implements Callable<Path>, IPathJob
 
         //  Do we have something to stand on in the target space?
         final BlockState below = cachedBlockLookup.getBlockState(x, y - 1, z);
-        final DangerSurfaceType walkability = DangerSurfaceType.getDangerSurfaceType(world, below, tempWorldPos.set(x, y - 1, z), pathingOptions);
-        if (walkability == DangerSurfaceType.WALKABLE)
+        final SurfaceType walkability = SurfaceType.getDangerSurfaceType(world, below, tempWorldPos.set(x, y - 1, z), pathingOptions);
+        if (walkability == SurfaceType.WALKABLE)
         {
             //  Level path
             return y;
         }
-        else if (walkability == DangerSurfaceType.NOT_PASSABLE)
+        else if (walkability == SurfaceType.NOT_PASSABLE)
         {
             return Integer.MIN_VALUE;
         }
@@ -1529,7 +1529,7 @@ public abstract class AbstractPathJob implements Callable<Path>, IPathJob
     {
         final boolean canJump = parent != null && !parent.isLadder() && !parent.isSwimming();
         //  Need to try jumping up one, if we can
-        if (!canJump || DangerSurfaceType.getDangerSurfaceType(world, target, tempWorldPos.set(x, y, z), getPathingOptions()) != DangerSurfaceType.WALKABLE)
+        if (!canJump || SurfaceType.getDangerSurfaceType(world, target, tempWorldPos.set(x, y, z), getPathingOptions()) != SurfaceType.WALKABLE)
         {
             return Integer.MIN_VALUE;
         }
@@ -1624,11 +1624,11 @@ public abstract class AbstractPathJob implements Callable<Path>, IPathJob
         //  Nothing to stand on
         if (!canDrop || ((parent.x != x || parent.z != z) && isPassable(parent.x, parent.y - 1, parent.z, false, parent)
                            &&
-                           DangerSurfaceType.getDangerSurfaceType(world,
+            SurfaceType.getDangerSurfaceType(world,
                              cachedBlockLookup.getBlockState(parent.x, parent.y - 1, parent.z),
                              tempWorldPos.set(parent.x, parent.y - 1, parent.z),
                              getPathingOptions())
-                             == DangerSurfaceType.DROPABLE))
+                == SurfaceType.DROPABLE))
         {
             return Integer.MIN_VALUE;
         }
@@ -1640,7 +1640,7 @@ public abstract class AbstractPathJob implements Callable<Path>, IPathJob
             {
                 return Integer.MIN_VALUE;
             }
-            if (DangerSurfaceType.getDangerSurfaceType(world, below, tempWorldPos.set(x, y - i, z), getPathingOptions()) == DangerSurfaceType.WALKABLE)
+            if (SurfaceType.getDangerSurfaceType(world, below, tempWorldPos.set(x, y - i, z), getPathingOptions()) == SurfaceType.WALKABLE)
             {
                 //  Level path
                 return y - i + 1;
