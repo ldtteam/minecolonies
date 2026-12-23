@@ -3,15 +3,14 @@ package com.minecolonies.core.colony.buildings.moduleviews;
 import com.ldtteam.blockui.views.BOWindow;
 import com.minecolonies.api.colony.buildings.modules.AbstractBuildingModuleView;
 import com.minecolonies.api.util.constant.Constants;
-import com.minecolonies.core.Network;
 import com.minecolonies.core.client.gui.modules.building.StablePatrolTargetsModuleWindow;
 import com.minecolonies.core.network.messages.server.colony.building.stable.StablePatrolTargetMessage;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -44,7 +43,7 @@ public class StablePatrolTargetsModuleView extends AbstractBuildingModuleView
      * @param buf the synchronization buffer.
      */
     @Override
-    public void deserialize(@NotNull final FriendlyByteBuf buf)
+    public void deserialize(@NotNull final RegistryFriendlyByteBuf buf)
     {
         targetCapacity = buf.readVarInt();
         patrolTargets.clear();
@@ -112,7 +111,7 @@ public class StablePatrolTargetsModuleView extends AbstractBuildingModuleView
             patrolTargets.remove(target);
         }
 
-        Network.getNetwork().sendToServer(new StablePatrolTargetMessage(buildingView, target, selected));
+        new StablePatrolTargetMessage(buildingView, target, selected).sendToServer();
     }
 
     /**

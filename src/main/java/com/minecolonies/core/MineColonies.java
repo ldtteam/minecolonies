@@ -61,6 +61,7 @@ import com.minecolonies.core.network.messages.server.colony.building.home.Assign
 import com.minecolonies.core.network.messages.server.colony.building.miner.MinerRepairLevelMessage;
 import com.minecolonies.core.network.messages.server.colony.building.miner.MinerSetLevelMessage;
 import com.minecolonies.core.network.messages.server.colony.building.postbox.PostBoxRequestMessage;
+import com.minecolonies.core.network.messages.server.colony.building.stable.StablePatrolTargetMessage;
 import com.minecolonies.core.network.messages.server.colony.building.university.TryResearchMessage;
 import com.minecolonies.core.network.messages.server.colony.building.warehouse.SortBuildingMessage;
 import com.minecolonies.core.network.messages.server.colony.building.warehouse.UpgradeWarehouseMessage;
@@ -315,6 +316,11 @@ public class MineColonies
         return config;
     }
 
+    /**
+     * Registers MineColonies network payload handlers.
+     *
+     * @param event the NeoForge payload registration event.
+     */
     @SubscribeEvent
     public static void onNetworkRegistry(final RegisterPayloadHandlersEvent event)
     {
@@ -393,6 +399,7 @@ public class MineColonies
         DirectPlaceMessage.TYPE.register(registry);
         TeleportToColonyMessage.TYPE.register(registry);
         EnchanterWorkerSetMessage.TYPE.register(registry);
+        StablePatrolTargetMessage.TYPE.register(registry);
         InteractionResponse.TYPE.register(registry);
         TryResearchMessage.TYPE.register(registry);
         HireSpiesMessage.TYPE.register(registry);

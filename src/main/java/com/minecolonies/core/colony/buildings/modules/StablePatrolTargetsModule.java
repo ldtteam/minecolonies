@@ -7,10 +7,11 @@ import com.minecolonies.api.colony.buildings.modules.IPersistentModule;
 import com.minecolonies.api.util.BlockPosUtil;
 import com.minecolonies.core.colony.buildings.workerbuildings.BuildingStable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
@@ -76,10 +77,11 @@ public class StablePatrolTargetsModule extends AbstractBuildingModule implements
     /**
      * Loads the persisted ordered patrol target list.
      *
+     * @param provider the registry lookup for persistent data.
      * @param compound the module data.
      */
     @Override
-    public void deserializeNBT(final CompoundTag compound)
+    public void deserializeNBT(@NotNull final HolderLookup.Provider provider, final CompoundTag compound)
     {
         patrolTargets.clear();
         final ListTag targetList = compound.getList(TAG_PATROL_TARGETS, Tag.TAG_COMPOUND);
@@ -100,10 +102,11 @@ public class StablePatrolTargetsModule extends AbstractBuildingModule implements
     /**
      * Saves the ordered patrol target list.
      *
+     * @param provider the registry lookup for persistent data.
      * @param compound the module data destination.
      */
     @Override
-    public void serializeNBT(final CompoundTag compound)
+    public void serializeNBT(@NotNull final HolderLookup.Provider provider, final CompoundTag compound)
     {
         final ListTag targetList = new ListTag();
         for (final BlockPos target : patrolTargets)
@@ -119,7 +122,7 @@ public class StablePatrolTargetsModule extends AbstractBuildingModule implements
      * @param buf the synchronization buffer.
      */
     @Override
-    public void serializeToView(@NotNull final FriendlyByteBuf buf)
+    public void serializeToView(@NotNull final RegistryFriendlyByteBuf buf)
     {
         buf.writeVarInt(getTargetCapacity());
         buf.writeVarInt(patrolTargets.size());

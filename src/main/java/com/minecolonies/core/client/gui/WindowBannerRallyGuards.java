@@ -108,7 +108,7 @@ public class WindowBannerRallyGuards extends AbstractWindowSkeleton
             }
 
             // Ensure that only military units are listed on the banner.
-            for (final GuardType guardType : IGuardTypeRegistry.getInstance().getValues())
+            for (final GuardType guardType : IGuardTypeRegistry.getInstance())
             {
                 if (guardType.getJobEntry().get().equals(citizen.getJobView().getEntry()))
                 {

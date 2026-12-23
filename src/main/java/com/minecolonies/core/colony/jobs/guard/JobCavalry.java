@@ -18,6 +18,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.damagesource.DamageSource;
@@ -189,6 +190,9 @@ public class JobCavalry extends AbstractJobGuard<JobCavalry> implements IJobWith
         return ModEquipmentTypes.spear.get();
     }
 
+    /**
+     * Updates the equipped shield patterns when the colony flag changes and the citizen has a shield.
+     */
     @Override
     public void onColonyFlagChanged()
     {
@@ -197,13 +201,19 @@ public class JobCavalry extends AbstractJobGuard<JobCavalry> implements IJobWith
             final AbstractEntityCitizen worker = this.getCitizen().getEntity().get();
             int shieldSlot = InventoryUtils.getMatchingSlot(this.getCitizen().getInventory(), Items.SHIELD);
 
-            if (shieldSlot < 0) return;
+            if (shieldSlot < 0)
+            {
+                return;
+            }
 
             CitizenItemUtils.setHeldItem(worker, InteractionHand.OFF_HAND, shieldSlot);
             worker.startUsingItem(InteractionHand.OFF_HAND);
             ItemStack shieldStack = worker.getInventoryCitizen().getHeldItem(InteractionHand.OFF_HAND);
-            CompoundTag nbt = shieldStack.getOrCreateTagElement("BlockEntityTag");
-            nbt.put(TAG_BANNER_PATTERNS, worker.getCitizenColonyHandler().getColonyOrRegister().getColonyFlag());
+            final BannerPatternLayers patterns = getColony().getColonyFlag();
+            if (!shieldStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).equals(patterns))
+            {
+                shieldStack.set(DataComponents.BANNER_PATTERNS, patterns);
+            }
         }
     }
 }

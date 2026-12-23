@@ -47,7 +47,7 @@ public class CavalryCombatAI extends MeleeCombatAI
     /**
      * Get the attack distance for cavalry units.
      * 
-     * @return the attack distance, increased by {@link #CAVALRY_RANGE_MULTIPLIER}.
+     * @return the attack distance
      */
     protected double getAttackDistance()
     {

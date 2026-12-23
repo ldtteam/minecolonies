@@ -1,14 +1,17 @@
 package com.minecolonies.core.network.messages.server.colony.building.stable;
 
+import com.ldtteam.common.network.PlayMessageType;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
+import com.minecolonies.api.util.constant.Constants;
 import com.minecolonies.core.colony.buildings.modules.BuildingModules;
 import com.minecolonies.core.colony.buildings.modules.StablePatrolTargetsModule;
 import com.minecolonies.core.colony.buildings.workerbuildings.BuildingStable;
 import com.minecolonies.core.network.messages.server.AbstractBuildingServerMessage;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -16,23 +19,17 @@ import org.jetbrains.annotations.NotNull;
  */
 public class StablePatrolTargetMessage extends AbstractBuildingServerMessage<BuildingStable>
 {
+    public static final PlayMessageType<?> TYPE = PlayMessageType.forServer(Constants.MOD_ID, "stable_patrol_target", StablePatrolTargetMessage::new);
+
     /**
      * Target building position.
      */
-    private BlockPos target;
+    private final BlockPos target;
 
     /**
      * Desired selected state.
      */
-    private boolean selected;
-
-    /**
-     * Constructs an empty message for network deserialization.
-     */
-    public StablePatrolTargetMessage()
-    {
-        super();
-    }
+    private final boolean selected;
 
     /**
      * Constructs a patrol target selection message.
@@ -43,7 +40,7 @@ public class StablePatrolTargetMessage extends AbstractBuildingServerMessage<Bui
      */
     public StablePatrolTargetMessage(@NotNull final IBuildingView building, final BlockPos target, final boolean selected)
     {
-        super(building);
+        super(TYPE, building);
         this.target = target;
         this.selected = selected;
     }
@@ -52,10 +49,11 @@ public class StablePatrolTargetMessage extends AbstractBuildingServerMessage<Bui
      * Reads the requested target state from the network buffer.
      *
      * @param buf the source buffer.
+     * @param type the registered patrol message type.
      */
-    @Override
-    public void fromBytesOverride(@NotNull final FriendlyByteBuf buf)
+    protected StablePatrolTargetMessage(@NotNull final RegistryFriendlyByteBuf buf, final PlayMessageType<?> type)
     {
+        super(buf, type);
         target = buf.readBlockPos();
         selected = buf.readBoolean();
     }
@@ -66,8 +64,9 @@ public class StablePatrolTargetMessage extends AbstractBuildingServerMessage<Bui
      * @param buf the destination buffer.
      */
     @Override
-    public void toBytesOverride(@NotNull final FriendlyByteBuf buf)
+    protected void toBytes(@NotNull final RegistryFriendlyByteBuf buf)
     {
+        super.toBytes(buf);
         buf.writeBlockPos(target);
         buf.writeBoolean(selected);
     }
@@ -76,12 +75,12 @@ public class StablePatrolTargetMessage extends AbstractBuildingServerMessage<Bui
      * Applies the validated selection request to the Stable module.
      *
      * @param ctxIn the network context.
-     * @param isLogicalServer whether execution is on the logical server.
+     * @param player the player requesting the change.
      * @param colony the target colony.
      * @param building the Stable being configured.
      */
     @Override
-    protected void onExecute(final NetworkEvent.Context ctxIn, final boolean isLogicalServer, final IColony colony, final BuildingStable building)
+    protected void onExecute(final IPayloadContext ctxIn, final ServerPlayer player, final IColony colony, final BuildingStable building)
     {
         final StablePatrolTargetsModule module = building.getModule(BuildingModules.STABLE_PATROL_TARGETS);
         final boolean changed;
