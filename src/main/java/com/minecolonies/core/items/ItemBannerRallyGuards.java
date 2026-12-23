@@ -279,7 +279,7 @@ public class ItemBannerRallyGuards extends AbstractItemMinecolonies
             if (building instanceof IGuardBuilding iGuardBuilding)
             {
                 iGuardBuilding.setRallyLocation(rallyTarget);
-                numGuards += building.getAllAssignedCitizen().size();
+                numGuards += iGuardBuilding.getAllAssignedMilitaryUnits().size();
             }
         }
         return numGuards;

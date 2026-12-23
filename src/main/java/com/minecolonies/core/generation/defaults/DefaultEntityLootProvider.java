@@ -32,6 +32,11 @@ public class DefaultEntityLootProvider extends EntityLootSubProvider
         super(FeatureFlags.REGISTRY.allFlags(), provider);
     }
 
+    /**
+     * Registers the loot tables for MineColonies entities that have intentional drops.
+     *
+     * @param registrar the registrar that receives generated loot tables
+     */
     @Override
     public void generate()
     {
@@ -62,6 +67,11 @@ public class DefaultEntityLootProvider extends EntityLootSubProvider
                 .add(EmptyLootItem.emptyItem().setWeight(80))
                 .add(LootItem.lootTableItem(Items.BOW).setWeight(10))
                 .add(LootItem.lootTableItem(ModItems.ancientTome).setWeight(5)));
+
+        registerLoot(ModEntities.CAVALRY_HORSE, builder -> builder
+                .add(LootItem.lootTableItem(Items.LEATHER)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 2)))
+                        .apply(LootingEnchantFunction.lootingMultiplier(UniformGenerator.between(0, 1)))));
 
         registerLoot(ModEntities.CHIEFBARBARIAN, builder -> builder
                 .add(EmptyLootItem.emptyItem().setWeight(50))

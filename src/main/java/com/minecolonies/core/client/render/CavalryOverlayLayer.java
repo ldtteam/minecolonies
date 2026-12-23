@@ -44,7 +44,8 @@ public class CavalryOverlayLayer extends RenderLayer<Horse, HorseModel<Horse>>
     {
         if (!(horse instanceof CavalryHorseEntity cavhorse)) return;
 
-        float threshold = horse.getMaxHealth() * CavalryHorseEntity.COMBAT_READINESS_THRESHOLD;
+        // Compute readiness from cooldown
+        float threshold = horse.getMaxHealth();
         float cooldown  = Math.max(0f, cavhorse.getAnimalDataView() == null ? 0 : cavhorse.getAnimalDataView().getCombatCooldown());
         float readiness = net.minecraft.util.Mth.clamp(1.0f - (cooldown / Math.max(0.001f, threshold)), 0f, 1f);
 
