@@ -1000,11 +1000,6 @@
     "item": "minecolonies:blockminecoloniesnamedgrave"
   },
   {
-    "checkednbtkeys": [
-      {
-        "key": "textureData"
-      }
-    ],
     "item": "minecolonies:blockminecoloniesrack"
   },
   {
