@@ -5,7 +5,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.ldtteam.domumornamentum.block.IMateriallyTexturedBlock;
 import com.ldtteam.domumornamentum.block.IMateriallyTexturedBlockComponent;
+import com.minecolonies.api.blocks.ModBlocks;
 import com.minecolonies.api.items.CheckedNbtKey;
+import com.minecolonies.api.items.ModItems;
 import com.minecolonies.api.items.ModTags;
 import com.minecolonies.api.util.CraftingUtils;
 import io.netty.buffer.Unpooled;
@@ -106,6 +108,11 @@ public class ItemNbtCalculator implements DataProvider
             }
             // We ignore damage in nbt.
             keys.remove("Damage");
+
+            if (stack.getItem() == ModBlocks.blockRack.asItem())
+            {
+                keys.remove("textureData");
+            }
 
             final Set<CheckedNbtKey> keyObjectList = new HashSet<>();
             for (String key : keys)
