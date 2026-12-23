@@ -839,15 +839,7 @@ public class EntityAIStructureMiner extends AbstractEntityAIStructureWithWorkOrd
 
     private void setBlockFromInventory(@NotNull final BlockPos location, final Block block, final BlockState metadata)
     {
-        final int slot;
-        if (block instanceof LadderBlock)
-        {
-            slot = worker.getCitizenInventoryHandler().findFirstSlotInInventoryWith(block);
-        }
-        else
-        {
-            slot = worker.getCitizenInventoryHandler().findFirstSlotInInventoryWith(block);
-        }
+        final int slot = InventoryUtils.getMatchingSlot(worker.getInventoryCitizen(), block);
         if (slot != -1)
         {
             //Flag 1+2 is needed for updates

@@ -12,6 +12,7 @@ import com.minecolonies.api.equipment.ModEquipmentTypes;
 import com.minecolonies.api.equipment.registry.EquipmentTypeEntry;
 import com.minecolonies.api.util.InventoryUtils;
 import com.minecolonies.api.util.ItemStackUtils;
+import com.minecolonies.api.util.MathUtils;
 import com.minecolonies.api.util.constant.TypeConstants;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
@@ -695,61 +696,71 @@ public class RecipeStorage implements IRecipeStorage
             {
                 break;
             }
-
-            for (final IItemHandler handler : handlers)
+            boolean isTool = ItemStackUtils.compareItemStackListIgnoreStackSize(tools, stack, false, !storage.ignoreNBT());
+            if (isTool)
             {
-                boolean isTool = ItemStackUtils.compareItemStackListIgnoreStackSize(tools, stack, false, !storage.ignoreNBT());
-                int slotOfStack =
-                  InventoryUtils.getMatchingSlot(handler, itemStack ->
-                          ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, stack, false, !storage.ignoreNBT()) &&
-                                  (!isTool || !stack.isDamageableItem() || ItemStackUtils.getDurability(itemStack) > 0));
-
-                while (slotOfStack != -1 && amountNeeded > 0)
+                final Predicate<ItemStack> toolPredicate = itemStack ->
+                    ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, stack, false, !storage.ignoreNBT()) &&
+                        (!isTool || !stack.isDamageableItem() || ItemStackUtils.getDurability(itemStack) > 0);
+                handlerLoop:
+                for (final IItemHandler handler : handlers)
                 {
-                    if(citizen != null && isTool)
+                    for (final int slot : InventoryUtils.getAllMatchingSlots(handler, toolPredicate))
                     {
-                        if (stack.isDamageableItem())
+                        final ItemStack inSlot = handler.getStackInSlot(slot);
+                        if (!inSlot.isDamageableItem())
                         {
-                            ItemStack toDamage = handler.extractItem(slotOfStack, 1, false);
-                            if (!ItemStackUtils.isEmpty(toDamage))
-                            {
-                                // The 4 parameter inner call from forge is for adding a callback to alter the damage caused,
-                                // but unlike its description does not actually damage the item(despite the same function name). So used to just calculate the damage.
-                                toDamage.hurtAndBreak(toDamage.getItem().damageItem(stack, 1, citizen, item -> item.broadcastBreakEvent(InteractionHand.MAIN_HAND)), citizen, item -> item.broadcastBreakEvent(InteractionHand.MAIN_HAND));
-                            }
-                            if (!ItemStackUtils.isEmpty(toDamage))
-                            {
-                                handler.insertItem(slotOfStack, toDamage, false);
-                            }
+                            amountNeeded -= Math.min(inSlot.getCount(), amountNeeded);
                         }
-                        --amountNeeded;
-                    }
-                    else
-                    {
-                        final int count = ItemStackUtils.getSize(handler.getStackInSlot(slotOfStack));
-                        final ItemStack extractedStack = handler.extractItem(slotOfStack, amountNeeded, false).copy();
-
-                        //This prevents the AI and for that matter the server from getting stuck in case of an emergency.
-                        //Deletes some items, but hey.
-                        if (ItemStackUtils.isEmpty(extractedStack))
+                        else
                         {
-                            handler.insertItem(slotOfStack, extractedStack, false);
-                            return null;
+                            final ItemStack tool = handler.extractItem(slot, 1, false);
+                            if (tool.isEmpty())
+                            {
+                                continue;
+                            }
+
+                            final int uses = Math.min(ItemStackUtils.getDurability(tool), amountNeeded);
+                            if (citizen == null)
+                            {
+                                if (tool.hurt(uses, context.getLevel().random, null))
+                                {
+                                    tool.shrink(1);
+                                }
+                            }
+                            else
+                            {
+                                tool.hurtAndBreak(uses, citizen, c -> c.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+                            }
+
+                            if (!tool.isEmpty())
+                            {
+                                final ItemStack rest = handler.insertItem(slot, tool, false);
+                                if (!rest.isEmpty())
+                                {
+                                    InventoryUtils.insert(handler, rest);
+                                }
+                            }
+                            amountNeeded -= uses;
                         }
 
-                        amountNeeded -= count;
-                        if (amountNeeded > 0)
+                        if (amountNeeded <= 0)
                         {
-                            slotOfStack = InventoryUtils.getMatchingSlot(handler,
-                            itemStack -> !ItemStackUtils.isEmpty(itemStack) && ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, stack, false, !storage.ignoreNBT()));
+                            break handlerLoop;
                         }
                     }
                 }
-
-                // stop looping handlers if we have what we need
-                if (amountNeeded <= 0)
+            }
+            else
+            {
+                final Predicate<ItemStack> predicate = itemStack -> ItemStackUtils.compareItemStacksIgnoreStackSize(itemStack, stack, false, !storage.ignoreNBT());
+                for (final IItemHandler handler : handlers)
                 {
-                    break;
+                    amountNeeded -= InventoryUtils.extract(handler, predicate, amountNeeded).getB();
+                    if (amountNeeded <= 0)
+                    {
+                        break;
+                    }
                 }
             }
 
@@ -814,8 +825,8 @@ public class RecipeStorage implements IRecipeStorage
                 ItemStack insertStack = stack.copy();
                 for (final IItemHandler handler : handlers)
                 {
-                    insertStack = InventoryUtils.insert(handler, insertStack);
                     if (insertStack.isEmpty())
+                    insertStack = InventoryUtils.insert(handler, insertStack);
                     {
                         break;
                     }

@@ -823,7 +823,7 @@ public class EntityAIWorkLumberjack extends AbstractEntityAICrafting<JobLumberja
             return true;
         }
 
-        final int saplingSlot = findSaplingSlot();
+        final int saplingSlot = InventoryUtils.getMatchingSlot(worker.getInventoryCitizen(), this::isCorrectSapling);
 
         if (saplingSlot != -1)
         {
@@ -889,19 +889,6 @@ public class EntityAIWorkLumberjack extends AbstractEntityAICrafting<JobLumberja
                              .expandTowards(RANGE_HORIZONTAL_PICKUP, RANGE_VERTICAL_PICKUP, RANGE_HORIZONTAL_PICKUP)
                              .expandTowards(-RANGE_HORIZONTAL_PICKUP, -RANGE_VERTICAL_PICKUP, -RANGE_HORIZONTAL_PICKUP));
         }
-    }
-
-    private int findSaplingSlot()
-    {
-        for (int slot = 0; slot < getInventory().getSlots(); slot++)
-        {
-            final ItemStack stack = getInventory().getStackInSlot(slot);
-            if (isCorrectSapling(stack))
-            {
-                return slot;
-            }
-        }
-        return -1;
     }
 
     /**

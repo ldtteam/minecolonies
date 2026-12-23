@@ -46,6 +46,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.items.wrapper.InvWrapper;
+import net.minecraftforge.items.wrapper.PlayerMainInvWrapper;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -295,17 +296,7 @@ public class ItemAssistantHammer extends AbstractItemMinecolonies
                         {
                             for (final ItemStack required : requiredItems)
                             {
-                                boolean found = false;
-                                for (final ItemStack stack : player.getInventory().items)
-                                {
-                                    if (ItemStackUtils.compareItemStacksIgnoreStackSize(required, stack))
-                                    {
-                                        found = true;
-                                        break;
-                                    }
-                                }
-
-                                if (!found)
+                                if (!InventoryUtils.hasItem(new PlayerMainInvWrapper(player.getInventory()), stack -> ItemStackUtils.compareItemStacksIgnoreStackSize(required, stack)))
                                 {
                                     hasItems = false;
                                 }

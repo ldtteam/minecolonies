@@ -588,15 +588,6 @@ public abstract class AbstractEntityCitizen extends AbstractCivilianEntity imple
     public abstract ICitizenExperienceHandler getCitizenExperienceHandler();
 
     /**
-     * The Handler for all inventory related methods.
-     *
-     * @return the instance of the handler.
-     */
-    public abstract ICitizenInventoryHandler getCitizenInventoryHandler();
-
-    public abstract void setCitizenInventoryHandler(ICitizenInventoryHandler citizenInventoryHandler);
-
-    /**
      * The Handler for all colony related methods.
      *
      * @return the instance of the handler.

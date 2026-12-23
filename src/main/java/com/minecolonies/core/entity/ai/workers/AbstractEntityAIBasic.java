@@ -406,7 +406,7 @@ public abstract class AbstractEntityAIBasic<J extends AbstractJob<?, J>, B exten
     protected boolean inventoryNeedsDump()
     {
         return getState() != INVENTORY_FULL && canBeInterrupted() &&
-                 (worker.getCitizenInventoryHandler().isInventoryFull()
+                 (worker.getInventoryCitizen().isFull()
                     || job.getActionsDone() >= getActionsDoneUntilDumping()
                     || wantInventoryDumped())
                  && !(job instanceof JobDeliveryman);

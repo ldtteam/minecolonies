@@ -36,7 +36,7 @@ public class EntityAIDruid extends AbstractEntityAIGuard<JobDruid, AbstractBuild
     protected void updateRenderMetaData()
     {
         String renderMeta = getState() == IDLE ? "" : RENDER_META_WORKING;
-        if (worker.getCitizenInventoryHandler().hasItemInInventory(Items.POTION))
+        if (InventoryUtils.hasItem(worker.getInventoryCitizen(), Items.POTION))
         {
             renderMeta += RENDER_META_POTION;
         }

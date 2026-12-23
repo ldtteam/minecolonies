@@ -164,11 +164,6 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
     private ICitizenExperienceHandler citizenExperienceHandler;
 
     /**
-     * The citizen inv handler.
-     */
-    private ICitizenInventoryHandler  citizenInventoryHandler;
-
-    /**
      * The citizen colony handler.
      */
     private ICitizenColonyHandler citizenColonyHandler;
@@ -256,7 +251,6 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
         this.goalSelector = new CustomGoalSelector(this.goalSelector);
         this.targetSelector = new CustomGoalSelector(this.targetSelector);
         this.citizenExperienceHandler = new CitizenExperienceHandler(this);
-        this.citizenInventoryHandler = new CitizenInventoryHandler(this);
         this.citizenColonyHandler = new CitizenColonyHandler(this);
         this.citizenJobHandler = new CitizenJobHandler(this);
         this.citizenSleepHandler = new CitizenSleepHandler(this);
@@ -1124,23 +1118,6 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
     public ICitizenExperienceHandler getCitizenExperienceHandler()
     {
         return citizenExperienceHandler;
-    }
-
-    /**
-     * The Handler for all inventory related methods.
-     *
-     * @return the instance of the handler.
-     */
-    @Override
-    public ICitizenInventoryHandler getCitizenInventoryHandler()
-    {
-        return citizenInventoryHandler;
-    }
-
-    @Override
-    public void setCitizenInventoryHandler(final ICitizenInventoryHandler citizenInventoryHandler)
-    {
-        this.citizenInventoryHandler = citizenInventoryHandler;
     }
 
     /**

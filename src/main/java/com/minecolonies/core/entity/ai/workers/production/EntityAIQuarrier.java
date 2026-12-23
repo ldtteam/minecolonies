@@ -627,7 +627,7 @@ public class EntityAIQuarrier extends AbstractEntityAIStructureWithWorkOrder<Job
     {
         worker.swing(worker.getUsedItemHand());
 
-        final int slot = worker.getCitizenInventoryHandler().findFirstSlotInInventoryWith(block);
+        final int slot = InventoryUtils.getMatchingSlot(worker.getInventoryCitizen(), block);
         if (slot != -1)
         {
             getInventory().extractItem(slot, 1, false);

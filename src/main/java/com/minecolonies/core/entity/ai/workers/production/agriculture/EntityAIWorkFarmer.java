@@ -339,7 +339,7 @@ public class EntityAIWorkFarmer extends AbstractEntityAICrafting<JobFarmer, Buil
         }
 
         final ItemStack seeds = farmField.getSeed();
-        final int slot = worker.getCitizenInventoryHandler().findFirstSlotInInventoryWith(seeds.getItem());
+        final int slot = InventoryUtils.getMatchingSlot(worker.getInventoryCitizen(), seeds.getItem());
         if (slot != -1)
         {
             return FARMER_PLANT;
@@ -747,7 +747,7 @@ public class EntityAIWorkFarmer extends AbstractEntityAICrafting<JobFarmer, Buil
         {
             return false;
         }
-        final int slot = worker.getCitizenInventoryHandler().findFirstSlotInInventoryWith(item.getItem());
+        final int slot = InventoryUtils.getMatchingSlot(worker.getInventoryCitizen(), item.getItem());
         if (slot == -1)
         {
             return false;

@@ -35,7 +35,7 @@ public class EntityAIRange extends AbstractEntityAIGuard<JobRanger, AbstractBuil
     protected void updateRenderMetaData()
     {
         String renderMeta = getState() == IDLE ? "" : RENDER_META_WORKING;
-        if (worker.getCitizenInventoryHandler().hasItemInInventory(Items.ARROW))
+        if (InventoryUtils.hasItem(worker.getInventoryCitizen(), Items.ARROW))
         {
             renderMeta += RENDER_META_ARROW;
         }
