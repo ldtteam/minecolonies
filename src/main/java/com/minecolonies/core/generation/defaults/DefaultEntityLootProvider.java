@@ -38,9 +38,19 @@ public class DefaultEntityLootProvider extends SimpleLootTableProvider
         return "Entity Loot Table Provider";
     }
 
+    /**
+     * Registers the loot tables for MineColonies entities that have intentional drops.
+     *
+     * @param registrar the registrar that receives generated loot tables
+     */
     @Override
     protected void registerTables(@NotNull final LootTableRegistrar registrar)
     {
+        registerLoot(registrar, ModEntities.CAVALRY_HORSE, builder -> builder
+                .add(LootItem.lootTableItem(Items.LEATHER)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 2)))
+                        .apply(LootingEnchantFunction.lootingMultiplier(UniformGenerator.between(0, 1)))));
+
         registerLoot(registrar, ModEntities.AMAZON, builder -> builder
                 .add(EmptyLootItem.emptyItem().setWeight(80))
                 .add(LootItem.lootTableItem(Items.BOW).setWeight(15))
