@@ -61,7 +61,7 @@ public class PathJobMoveCloseToXNearY extends AbstractPathJob implements IDestin
         }
 
         return BlockPosUtil.distManhattan(desiredPosition, n.x, n.y, n.z) <= distToDesired
-                 && SurfaceType.getSurfaceType(world, cachedBlockLookup.getBlockState(n.x, n.y - 1, n.z), tempWorldPos.set(n.x, n.y - 1, n.z), getPathingOptions())
+                 && SurfaceType.getDangerSurfaceType(world, cachedBlockLookup.getBlockState(n.x, n.y - 1, n.z), tempWorldPos.set(n.x, n.y - 1, n.z), getPathingOptions())
                       == SurfaceType.WALKABLE;
     }
 

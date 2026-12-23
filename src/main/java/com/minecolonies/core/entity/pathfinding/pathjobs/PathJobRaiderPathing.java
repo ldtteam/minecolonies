@@ -4,9 +4,9 @@ import com.ldtteam.structurize.util.BlockUtils;
 import com.minecolonies.api.colony.buildings.IBuilding;
 import com.minecolonies.api.util.BlockPosUtil;
 import com.minecolonies.core.colony.events.raid.RaidManager;
+import com.minecolonies.core.entity.pathfinding.SurfaceType;
 import com.minecolonies.core.entity.pathfinding.MNode;
 import com.minecolonies.core.entity.pathfinding.PathingOptions;
-import com.minecolonies.core.entity.pathfinding.SurfaceType;
 import com.minecolonies.core.entity.pathfinding.pathresults.PathResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -73,7 +73,7 @@ public class PathJobRaiderPathing extends AbstractPathJob implements IDestinatio
         }
 
         return (BlockPosUtil.distSqr(direction, n.x, n.y, n.z) < 50 * 50) && RaidManager.isValidSpawnPoint(buildings, tempWorldPos.set(n.x, n.y, n.z))
-                 && SurfaceType.getSurfaceType(world, cachedBlockLookup.getBlockState(n.x, n.y - 1, n.z), tempWorldPos.set(n.x, n.y - 1, n.z), getPathingOptions())
+                 && SurfaceType.getDangerSurfaceType(world, cachedBlockLookup.getBlockState(n.x, n.y - 1, n.z), tempWorldPos.set(n.x, n.y - 1, n.z), getPathingOptions())
                       == SurfaceType.WALKABLE;
     }
 
@@ -93,7 +93,7 @@ public class PathJobRaiderPathing extends AbstractPathJob implements IDestinatio
             exploreInDirection(node, 0, -1, 0);
         }
 
-        if (SurfaceType.getSurfaceType(cachedBlockLookup,
+        if (SurfaceType.getDangerSurfaceType(cachedBlockLookup,
           cachedBlockLookup.getBlockState(node.x, node.y, node.z),
           tempWorldPos.set(node.x, node.y, node.z)) == SurfaceType.WALKABLE)
         {
@@ -138,7 +138,7 @@ public class PathJobRaiderPathing extends AbstractPathJob implements IDestinatio
 
         if ((parent.x - x == 0 && parent.z - z == 0)
               || (Math.abs(height - y) > 1)
-                   && SurfaceType.getSurfaceType(cachedBlockLookup, cachedBlockLookup.getBlockState(x, y - 1, z), tempWorldPos.set(x, y - 1, z), getPathingOptions())
+                   && SurfaceType.getDangerSurfaceType(cachedBlockLookup, cachedBlockLookup.getBlockState(x, y - 1, z), tempWorldPos.set(x, y - 1, z), getPathingOptions())
                         == SurfaceType.WALKABLE)
         {
             addCost = 3.5;
@@ -166,7 +166,7 @@ public class PathJobRaiderPathing extends AbstractPathJob implements IDestinatio
             modifier = THROUGH_BLOCK_COST;
         }
 
-        if (SurfaceType.getSurfaceType(cachedBlockLookup, cachedBlockLookup.getBlockState(x, y - 1, z), tempWorldPos.set(x, y - 1, z), getPathingOptions()) != SurfaceType.WALKABLE)
+        if (SurfaceType.getDangerSurfaceType(cachedBlockLookup, cachedBlockLookup.getBlockState(x, y - 1, z), tempWorldPos.set(x, y - 1, z), getPathingOptions()) != SurfaceType.WALKABLE)
         {
             modifier = THROUGH_BLOCK_COST;
         }
