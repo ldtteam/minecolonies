@@ -6,6 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.component.DataComponents;
 import com.minecolonies.api.client.render.modeltype.ModModelTypes;
 import com.minecolonies.api.colony.ICitizenData;
+import com.minecolonies.api.colony.jobs.IJobWithColonyFlag;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import com.minecolonies.api.entity.citizen.Skill;
 import com.minecolonies.api.equipment.ModEquipmentTypes;
@@ -17,6 +18,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.damagesource.DamageSource;
@@ -32,7 +34,7 @@ import java.util.UUID;
 /**
  * The Cavalry job class.
  */
-public class JobCavalry extends AbstractJobGuard<JobCavalry>
+public class JobCavalry extends AbstractJobGuard<JobCavalry> implements IJobWithColonyFlag
 {
     public static final float MOUNT_DAMAGE_SPLIT = .20f;
     public static final int DININGHALL_HORSE_PARKING_RANGE = 40;
@@ -186,5 +188,32 @@ public class JobCavalry extends AbstractJobGuard<JobCavalry>
     public static EquipmentTypeEntry getWeaponType()
     {
         return ModEquipmentTypes.spear.get();
+    }
+
+    /**
+     * Updates the equipped shield patterns when the colony flag changes and the citizen has a shield.
+     */
+    @Override
+    public void onColonyFlagChanged()
+    {
+        if (this.getCitizen().getEntity().isPresent())
+        {
+            final AbstractEntityCitizen worker = this.getCitizen().getEntity().get();
+            int shieldSlot = InventoryUtils.getMatchingSlot(this.getCitizen().getInventory(), Items.SHIELD);
+
+            if (shieldSlot < 0)
+            {
+                return;
+            }
+
+            CitizenItemUtils.setHeldItem(worker, InteractionHand.OFF_HAND, shieldSlot);
+            worker.startUsingItem(InteractionHand.OFF_HAND);
+            ItemStack shieldStack = worker.getInventoryCitizen().getHeldItem(InteractionHand.OFF_HAND);
+            final BannerPatternLayers patterns = getColony().getColonyFlag();
+            if (!shieldStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).equals(patterns))
+            {
+                shieldStack.set(DataComponents.BANNER_PATTERNS, patterns);
+            }
+        }
     }
 }

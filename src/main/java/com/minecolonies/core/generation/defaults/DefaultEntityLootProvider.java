@@ -32,6 +32,9 @@ public class DefaultEntityLootProvider extends EntityLootSubProvider
         super(FeatureFlags.REGISTRY.allFlags(), provider);
     }
 
+    /**
+     * Registers the loot tables for MineColonies entities that have intentional drops.
+     */
     @Override
     public void generate()
     {
@@ -62,6 +65,11 @@ public class DefaultEntityLootProvider extends EntityLootSubProvider
                 .add(EmptyLootItem.emptyItem().setWeight(80))
                 .add(LootItem.lootTableItem(Items.BOW).setWeight(10))
                 .add(LootItem.lootTableItem(ModItems.ancientTome).setWeight(5)));
+
+        registerLoot(ModEntities.CAVALRY_HORSE, builder -> builder
+                .add(LootItem.lootTableItem(Items.LEATHER)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 2)))
+                        .apply(EnchantedCountIncreaseFunction.lootingMultiplier(registries, UniformGenerator.between(0, 1)))));
 
         registerLoot(ModEntities.CHIEFBARBARIAN, builder -> builder
                 .add(EmptyLootItem.emptyItem().setWeight(50))
@@ -168,9 +176,14 @@ public class DefaultEntityLootProvider extends EntityLootSubProvider
         add(entity, entity.getDefaultLootTable(), LootTable.lootTable().withPool(pool));
     }
 
+    /**
+     * Lists the entities whose loot tables this provider generates.
+     *
+     * @return the raider types and the cavalry horse.
+     */
     @Override
     protected Stream<EntityType<?>> getKnownEntityTypes()
     {
-        return ModEntities.getRaiders().stream().map(EntityType.class::cast);
+        return Stream.concat(ModEntities.getRaiders().stream(), Stream.of(ModEntities.CAVALRY_HORSE));
     }
 }

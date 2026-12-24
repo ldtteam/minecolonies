@@ -198,7 +198,7 @@ public class AnimalManager implements IAnimalManager
     }
 
     /**
-     * Get the current number of managed animals, might be bigger then {@link #getMaxCitizens()}
+     * Get the current number of managed animals
      *
      * @return The current number of managed animals
      */

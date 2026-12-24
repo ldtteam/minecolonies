@@ -33,6 +33,8 @@ import static com.minecolonies.core.entity.ai.workers.crafting.EntityAIWorkSmelt
 import static com.minecolonies.core.entity.ai.workers.production.EntityAIWorkLumberjack.SAPLINGS_LIST;
 import static com.minecolonies.core.entity.ai.workers.production.agriculture.EntityAIWorkComposter.COMPOSTABLE_LIST;
 
+import java.util.List;
+
 public class BuildingModules
 {
     /**
@@ -199,12 +201,15 @@ public class BuildingModules
     public static final BuildingEntry.ModuleProducer<SettingsModule, SettingsModuleView> STABLE_SETTINGS =
       new BuildingEntry.ModuleProducer<>("stable_settings", () -> new SettingsModule()
         .with(AbstractBuilding.BREEDING, new BoolSetting(true))  
-        .with(AbstractBuildingGuards.GUARD_TASK, new GuardTaskSetting(GuardTaskSetting.PATROL, GuardTaskSetting.GUARD, GuardTaskSetting.FOLLOW))
+        .with(AbstractBuildingGuards.GUARD_TASK, new GuardTaskSetting(GuardTaskSetting.PATROL, GuardTaskSetting.FOLLOW))
         .with(AbstractBuildingGuards.RETREAT, new BoolSetting(true))
         .with(AbstractBuildingGuards.HIRE_TRAINEE, new BoolSetting(true))
-        .with(AbstractBuildingGuards.PATROL_MODE, new GuardPatrolModeSetting())
+        .with(AbstractBuildingGuards.PATROL_MODE, new GuardPatrolModeSetting(List.of(GuardPatrolModeSetting.AUTO), 0))
         .with(BuildingStable.PATROL_INTERVAL, new IntSetting(6))
         .with(AbstractBuildingGuards.FOLLOW_MODE, new GuardFollowModeSetting()), () -> SettingsModuleView::new);
+
+    public static final BuildingEntry.ModuleProducer<StablePatrolTargetsModule, StablePatrolTargetsModuleView> STABLE_PATROL_TARGETS =
+      new BuildingEntry.ModuleProducer<>("stable_patrol_targets", StablePatrolTargetsModule::new, () -> StablePatrolTargetsModuleView::new);
       
     public static final BuildingEntry.ModuleProducer<WorkerBuildingModule,WorkerBuildingModuleView> FISHER_WORK         =
       new BuildingEntry.ModuleProducer<>("fisher_work",
